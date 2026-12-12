@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
 <!--
  本機測試版（2026-12-13 起）：先在這個檔案改、測完，蘇打說可以了才更新線上版
- 線上版：https://claude.ai/artifact/R5cfnjxB3dM71MaJ3BFAPD（slug c30048da-3b68-40e8-980b-25c14d54e81c）
+ 線上版：https://saidanotes.github.io/twice-a-day/（GitHub repo saidanotes/twice-a-day，上傳成 index.html）
 
  設計規則（來自收藏「叫 AI 做設計要給具體規則」＋阿波補的 4 條）
  1. 間距只用 8 的倍數：8 16 24 32 48 64
@@ -52,7 +52,8 @@ h1{font-size:40px;line-height:1.2;margin-top:var(--s1)}
 .note{margin-top:var(--s2);font-size:14px;color:var(--mute);border-left:2px solid var(--acc);padding-left:var(--s2)}
 /* 兩欄：月曆＋當天 */
 .layout{display:grid;gap:var(--s6);margin-top:var(--s6)}
-@media (min-width:880px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.day{position:sticky;top:var(--s3)}}
+@media (min-width:880px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+@media (min-width:880px) and (min-height:640px){.calw{position:sticky;top:var(--s3)}#detail{scroll-margin-top:var(--s3)}}
 /* 月曆 */
 .mhead{display:flex;align-items:center;gap:var(--s2);border-bottom:2px solid var(--ink);padding-bottom:var(--s2)}
 .mhead h2{font-size:28px;line-height:1.2;flex:1}
@@ -102,7 +103,7 @@ i.lt{outline:1px solid var(--edge);outline-offset:-1px}
 .meta{font-size:14px;color:var(--mute)}
 .meta .sub{color:var(--acc);font-weight:600}
 .item h4{font-size:16px;line-height:1.6;margin-top:var(--s1)}
-.src{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);font-size:14px;margin-top:var(--s1)}
+.src .mute{color:var(--mute)}.src{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);font-size:14px;margin-top:var(--s1)}
 .skip{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line);color:var(--mute)}
 .empty{margin-top:var(--s2);padding:var(--s3);border:1px dashed var(--line);border-radius:4px;color:var(--mute);font-size:14px}
 footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:grid;gap:var(--s1)}
@@ -118,7 +119,7 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
   <p class="lede">點月曆上寫了字的日子，會列出當天的行程，和精選過的花絮、訪談、中字。</p>
  </header>
  <div class="layout">
-  <section aria-label="月曆">
+  <section class="calw" aria-label="月曆">
    <div class="mhead">
     <h2 id="mt"></h2>
     <button class="tod" id="today">回到今天</button>
@@ -150,7 +151,7 @@ const D=[
 {k:'2026-12-01',mem:['jihyo','nayeon','sana'],ev:[{kind:'行程',t:'志效 JYP bubble 個人聊天關閉',d:'改用 EMITHAUS 的 bubble with STARS 個人泡泡，官方公告訂閱天數怎麼保留'},{kind:'發行',t:'娜璉〈BABY ANGEL〉編舞影片',d:''},{kind:'品牌',t:'SANA 成為巴西拖鞋品牌 Havaianas 全球大使',d:''},{kind:'節目',t:'SANA 主持 MUSIC BANK GLOBAL FESTIVAL 日本場預告',d:'擔任 12/12 首日主持'}],
  items:[
   {t:['公告'],h:'志效個人泡泡開通：舊訂閱天數怎麼保留',s:[['EMITHAUS 官方 X','https://x.com/EMITHAUS/status/2127645966723662114']]},
-  {t:['節目'],h:'志效上 YouTube 節目《길연》第 5 集（有英文字幕）',s:[['YouTube','https://youtu.be/BLzkV3uAAjc']]},
+  {t:['節目'],h:'志效上 YouTube 節目《길연》第 5 集（官方有英文字幕，3Q 有做志效片段的中字）',s:[['YouTube','https://youtu.be/BLzkV3uAAjc'],['3Q 中字 YouTube','https://www.youtube.com/watch?v=7QSWhIX814E']]},
   {t:['品牌'],h:'SANA IG：「welcome to my HavaiANAS era」',s:[['SANA IG','https://www.instagram.com/p/DgZ8fcRmHq3/']]},
   {t:['消息'],h:'MUSIC BANK GLOBAL FESTIVAL IN JAPAN 主持：SANA 主持首日',s:[['Soompi','https://www.soompi.com/article/1880199wpp/2026-music-bank-global-festival-in-japan-announces-additional-lineup']]}
  ],skip:'遺珠們：SANA 的 COVERNAT 冬季形象照（12/1～12/3 每天一組）。'},
@@ -163,17 +164,18 @@ const D=[
  ],skip:'遺珠們：SANA IG 新貼文（⌛️🎞️）、SANA 在 IG 上傳福岡照片等約 2 則。'},
 {k:'2026-12-03',mem:['sana','dahyun','nayeon','mina'],ev:[{kind:'活動',t:'SANA 出席東京 Ralph Lauren MIDTOWN ICE RINK 開幕',d:'同場被提早慶生'},{kind:'公告',t:'多賢確定參加《Pocha Rhapsody in Singapore》',d:''},{kind:'節目',t:'娜璉 Podcast〈AT NAYEON’s〉EP.03',d:'來賓是 MINA'}],
  items:[
-  {t:['小故事'],h:'SANA 受訪說年底有假期又有自己的生日，很期待',s:[['YouTube 採訪影片','https://youtu.be/KjVHp7K5ib0']]},
+  {t:['小故事'],sub:'saidanotes 中字',h:'SANA 受訪說年底有假期又有自己的生日，很期待（完整中字）',s:[['ORICON NEWS YouTube','https://youtu.be/KjVHp7K5ib0'],['SDN中字 YouTube','https://youtu.be/JkvSZ3Af-pY'],['SDN中字 Threads（精華）','https://www.threads.com/@saidanotes/post/DgpYUITgrx9']]},
   {t:['公告'],h:'多賢確定參加《Pocha Rhapsody in Singapore》',s:[['iMBC 新聞','https://enews.imbc.com/News/RetrieveNewsInfo/526883']]},
   {t:['花絮'],h:'NiziU 發〈Jolly Jolly〉× 多賢合跳影片',s:[['NiziU YouTube Shorts','https://youtube.com/shorts/ZfboBv1gftw'],['NiziU IG','https://www.instagram.com/reel/Dgewivph4hc/']]},
   {t:['節目'],h:'娜璉 Podcast〈AT NAYEON’s〉EP.03，來賓 MINA',s:[['YouTube','https://youtu.be/TIWvWL6SGlM'],['Spotify','https://open.spotify.com/episode/1wCwvrHbwpS1sNQuY68ZCb']]}
- ],skip:'遺珠們：DVD「Message from ONCE」影片、日本《めざましテレビ》預告 SANA 出演等約 2 則。'},
-{k:'2026-12-04',mem:['nayeon','jihyo','dahyun'],ev:[{kind:'演唱會',t:'娜璉 OPEN! DREAM WORLD 夢想音樂節',d:'高雄夢時代；用中文和 ONCE 打招呼'},{kind:'發行',t:'志效官方 YouTube 頻道開張、〈Prologue〉預告公開',d:'EMITHAUS'},{kind:'出國',t:'多賢出發去高雄參加 AAA 2026',d:'金浦機場'}],
+ ],skip:'遺珠們：DVD「Message from ONCE」影片、日本晨間新聞《めざましテレビ》預告 12/4 會播 SANA 出席活動的新聞等約 2 則。'},
+{k:'2026-12-04',mem:['nayeon','jihyo','sana','dahyun'],ev:[{kind:'演唱會',t:'娜璉 OPEN! DREAM WORLD 夢想音樂節',d:'高雄夢時代；用中文和 ONCE 打招呼'},{kind:'發行',t:'志效官方 YouTube 頻道開張、〈Prologue〉預告公開',d:'EMITHAUS'},{kind:'出國',t:'多賢出發去高雄參加 AAA 2026',d:'金浦機場'}],
  items:[
   {t:['消息'],h:'娜璉高雄開唱，無預警走下台，粉絲嗨翻',s:[['鏡週刊','https://www.mirrormedia.mg/external/setn_1949868']]},
   {t:['官方'],h:'志效〈Prologue〉預告',s:[['YouTube','https://youtu.be/BEvufe_H1GA']]},
-  {t:['公告'],h:'志效官方 YouTube 頻道開張',s:[['志效 YouTube 頻道','https://www.youtube.com/@zyozyoofficial']]}
- ],skip:'遺珠們：MOMO 寫真集《Yes, I am MOMO.》日本預購、日本雜誌 IG 的 SANA Ralph Lauren 活動影片、多賢金浦機場新聞照和 IG 限動等約 4 則。'},
+  {t:['公告'],h:'志效官方 YouTube 頻道開張',s:[['志效 YouTube 頻道','https://www.youtube.com/@zyozyoofficial']]},
+  {t:['訪談'],sub:'saidanotes 中字',h:'SPUR 雜誌 × SANA：2026 年的個人大新聞（Ralph Lauren 溜冰場開幕）',s:[['SPUR IG','https://www.instagram.com/reel/DggtQDwS-Zi/'],['SDN中字 Threads','https://www.threads.com/@saidanotes/post/DgzrfKqkljK'],['SDN中字 X','https://x.com/saidanotes/status/2131358352865190256']]}
+ ],skip:'遺珠們：MOMO 寫真集《Yes, I am MOMO.》日本預購、多賢金浦機場新聞照和 IG 限動等約 3 則。'},
 {k:'2026-12-05',mem:['tzuyu','dahyun'],ev:[{kind:'頒獎典禮',t:'AAA 2026 第一天（高雄）',d:'子瑜主持；多賢台下大笑為她加油'},{kind:'頒獎典禮',t:'多賢 AAA 二冠：K-POP Grand Presence、新人賞（演員）',d:'新人賞作品《Love Me》'}],
  items:[
   {t:['得獎感言'],sub:'saidanotes 中字',h:'多賢 AAA 兩段得獎感言',s:[['SDN中字 X','https://x.com/saidanotes/status/2129231596666679712'],['SDN中字 Threads','https://www.threads.com/share/F_MeixBai']]},
@@ -191,7 +193,7 @@ const D=[
  ],skip:'遺珠們：多賢回韓國的金浦機場影片、多賢 IG 的 AAA 感謝貼文、多賢說子瑜送點心到飯店幫她加油（韓國新聞）、MISAMO 在 F1 阿布達比各自挺的車手、MINA 和 SANA 的小紅書「你算哪塊小餅乾」短片、娜璉〈IM NAYEON〉Shorts、MOMO 寫真集影片等約 22 則。'},
 {k:'2026-12-07',mem:['misamo','jihyo'],ev:[{kind:'活動',t:'MISAMO 出席 F1 阿布達比站',d:'以特別嘉賓身分出席賽季最終站，排位賽後頒發 Pirelli 桿位獎給 Red Bull 車手 Isack Hadjar；三人也在維修區、VIP 區和車手合照'},{kind:'發行',t:'志效〈Prologue.1 A NEW CHAPTER〉公開',d:'獨立後新篇章的紀錄片（11 分 38 秒）'},{kind:'發行',t:'志效〈Prologue.2 TO ONCE〉公開',d:'最想先和 ONCE 分享的話（9 分 35 秒）'}],
  items:[
-  {t:['紀錄片'],sub:'saidanotes 中字',h:'志效〈Prologue.1 A NEW CHAPTER〉完整中字',s:[['JIHYO YouTube','https://youtu.be/ieurKqc3W44'],['SDN中字 YouTube','https://youtu.be/F4c_im1t5yk']]},
+  {t:['紀錄片'],h:'志效〈Prologue.1 A NEW CHAPTER〉（12/12 起官方有附繁體中文字幕）',s:[['JIHYO YouTube','https://youtu.be/ieurKqc3W44']]},
   {t:['官方'],h:'志效〈Prologue.2 TO ONCE〉（官方有附繁體中文字幕）',s:[['JIHYO YouTube','https://www.youtube.com/watch?v=-1rjaH1gwgQ']]},
   {t:['照片'],h:'SANA 本人 IG 發 F1 貼文「F1🏎️❤️‍🔥」',s:[['SANA IG','https://instagram.com/p/DgpHn6jHCLK/']]},
   {t:['照片'],h:'MISAMO 和 Mercedes 車手 George Russell 合照',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129889237038506118']]},
@@ -213,16 +215,17 @@ const D=[
   {t:['成員互動','翻譯'],h:'子瑜 IG 寫「我們多賢歐尼🥹🥹我愛妳」，多賢用中文回「Wo ai ni 💙🤍」',s:[['子瑜 IG','https://instagram.com/p/DgsQmBqEV9q/']]},
   {t:['官方'],h:'Mercedes F1 車隊官方發 MISAMO 和 Russell 的照片',s:[['Mercedes 官方 X','https://x.com/MercedesAMGF1/status/2130619292978704628']]}
  ],skip:'遺珠們：F1 Paddock Club 短片、AAA 總製作人 IG 等約 4 則。'},
-{k:'2026-12-10',mem:['sana','misamo'],ev:[{kind:'品牌',t:'SANA 東京 Ralph Lauren 聖誕活動影片公開',d:''},{kind:'公告',t:'MISAMO 三週年快閃店「CCC」週邊通知',d:'日本官方發布'}],
+{k:'2026-12-10',mem:['sana','misamo','jihyo'],ev:[{kind:'品牌',t:'SANA 東京 Ralph Lauren 聖誕活動影片公開',d:''},{kind:'公告',t:'MISAMO 三週年快閃店「CCC」週邊通知',d:'日本官方發布'}],
  items:[
   {t:['品牌'],h:'SANA 體驗東京 Ralph Lauren 聖誕活動',s:[['Ralph Lauren 官方 X','https://x.com/RalphLauren/status/2130696330557472834']]},
   {t:['公告'],h:'MISAMO 三週年快閃店「CCC」部分官方週邊的道歉與通知',s:[['TWICE JAPAN 官網','https://www.twicejapan.com/news/detail/2084']]},
-  {t:['小故事'],h:'RESCENE MINAMI 送娜璉麻糬起司蛋糕，是先問 SANA 娜璉喜歡什麼',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130971485120405567']]}
- ],skip:'遺珠們：Vogue Japan 六段沒講話的影片、SANA 限動。志效泡泡截圖是付費內容喔！'},
+  {t:['小故事'],h:'RESCENE MINAMI 送娜璉麻糬起司蛋糕，是先問 SANA 娜璉喜歡什麼',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130971485120405567']]},
+  {t:['成員說'],h:'志效在泡泡說，看到多賢和子瑜在 AAA 很驕傲，覺得她們長得好快',s:[['cr 泡泡是付費內容⚠️','']]}
+ ],skip:'遺珠們：Vogue Japan 六段沒講話的影片、SANA 限動。'},
 {k:'2026-12-11',mem:['misamo','nayeon','dahyun','sana'],ev:[{kind:'出國',t:'娜璉和 MISAMO 出發去日本',d:'參加 2026 MUSIC BANK GLOBAL FESTIVAL IN JAPAN；金浦機場'}],
  items:[
   {t:['訪談'],sub:'saidanotes 中字',h:'MISAMO × Complex MENA 短訪',s:[['Complex MENA IG','https://instagram.com/p/DgxbQwPxhKp/'],['SDN中字 Shorts','https://youtube.com/shorts/0lFIkoITPv0']]},
-  {t:['花絮'],sub:'saidanotes 中字',h:'NiziU〈Jolly Jolly〉MV 拍攝花絮裡的多賢',s:[['NiziU MV 花絮 YouTube','https://youtu.be/fRZSy3_1_iE'],['SDN中字 X','https://x.com/saidanotes/status/2131416887229927513'],['SDN中字 Threads','https://www.threads.com/@saidanotes/post/Dg1LnPhin_U']]},
+  {t:['花絮'],sub:'saidanotes 中字',h:'NiziU〈Jolly Jolly〉MV 拍攝花絮裡的多賢',s:[['NiziU MV 花絮 YouTube','https://youtu.be/fRZSy3_1_iE'],['SDN中字 YouTube','https://youtu.be/r8hg6Mstj8g'],['SDN中字 X','https://x.com/saidanotes/status/2131416887229927513'],['SDN中字 Threads','https://www.threads.com/@saidanotes/post/Dg1LnPhin_U']]},
   {t:['官方'],h:'SANA 短片「うんうん💜」',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131252643108454807']]},
   {t:['照片'],h:'娜璉傳了和成員的自拍：SANA×MINA、SANA×娜璉等',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131277930936648079']]}
  ],skip:'遺珠們：機場新聞照等。'},
@@ -232,7 +235,7 @@ const D=[
   {t:['花絮'],h:'SANA 和金材原一起主持首日',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131662839257464912']]},
   {t:['演出'],h:'MISAMO 唱〈Confetti〉〈New Look〉，第一次唱〈Identity〉韓文版',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131702617671901414']]},
   {t:['官方'],h:'娜璉、MOMO、SANA、MINA「NaMiSaMo🎹」短片',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131743431034835238']]},
-  {t:['成員互動'],h:'台上 SANA 想和 MINA 比愛心，MINA 沒看到，之後還為此道歉',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131714583823777917'],['cr @godmitzu（道歉）','https://x.com/godmitzu/status/2131746469023752652']]},
+  {t:['成員互動'],h:'台上 SANA 想和 MINA 比愛心，MINA 沒看到，之後還為此道歉',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131714583823777917'],['cr 泡泡是付費內容⚠️（道歉）','']]},
   {t:['官方'],h:'SANA 和 Hearts2Hearts JIWOO 一起拍挑戰',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131747344177922526']]},
   {t:['官方'],h:'志效〈Prologue〉1、2 在官方 YouTube 頻道上了多國語言字幕',s:[['Prologue.1','https://youtu.be/ieurKqc3W44'],['Prologue.2','https://www.youtube.com/watch?v=-1rjaH1gwgQ']]}
  ],skip:'遺珠們：娜璉和 aespa WINTER 的〈BABY ANGEL〉挑戰、JYP NATION 大合照、SANA 和 JIWOO 擁抱、子瑜 OWNDAYS 新加坡影片等約 4 則。'},
@@ -248,6 +251,10 @@ const D=[
  items:[{t:['消息'],h:'D Awards 2027 從巴黎改到仁川舉行',s:[['Korea JoongAng Daily','https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763']]},{t:['消息'],h:'志效確定擔任 D Awards 第一位主持人和表演者',s:[['Star News','https://www.starnewskorea.com/en/music/2026/10/01/2026100117363852163']]}]},
 {k:'2027-01-23',mem:['nayeon'],ev:[{kind:'見面會',t:'娜璉《NA-sty》發售紀念 Meet & Greet（日本）',d:'在日本官方商店買單曲抽選參加：寫名字的簽名會 50 人、簽名會 50 人、雙人合照 30 人、送行會 200 人。地點和時間只通知中選者（1/12 公布中選）'}],
  items:[{t:['公告'],h:'《NA-sty》日本預購開始，加碼抽 1/23 Meet & Greet（購買截止 12/20、序號登錄截止 12/25）',s:[['TWICE JAPAN 官網','https://www.twicejapan.com/news/detail/2059']]}]},
+{k:'2027-02-03',mem:['twice'],ev:[{kind:'電影',t:'演唱會電影《TWICE: THIS IS FOR… YOU!》台灣上映',d:'台灣由環球影片發行，比全球 2/5 早兩天；《THIS IS FOR》世界巡演的舞台，加上幕後花絮和全新團體訪談',wait:'影城、票價和特典還沒公布'}],
+ items:[{t:['公告'],h:'環球影片：《TWICE: THIS IS FOR… YOU》2/3 台灣上映',s:[['環球影片 Threads','https://www.threads.com/@universalpicturestwn']]}]},
+{k:'2027-02-05',mem:['twice'],ev:[{kind:'電影',t:'演唱會電影《TWICE: THIS IS FOR… YOU!》全球上映（含 IMAX）',d:'台灣 2/3 先上映'}],
+ items:[{t:['官方'],h:'TWICE 演唱會電影 2027/2/5 起全球上映，包含 IMAX',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2119595843502366904'],['IMAX','https://www.imax.com/movie/twice-this-is-for-you']]}]},
 {k:'2027-02-26',mem:['jihyo'],ev:[{kind:'演出',t:'志效登智利 Viña del Mar 國際歌曲節',d:'智利 Viña del Mar（音樂節 2/22～2/27）；第一位正式受邀的 K-pop solo 歌手，預計唱〈Killin’ Me Good〉〈Room〉。日期是智利當地時間：智利比台灣慢 11 小時，當地 2/26 晚上的演出，台灣大約是 2/27 上午'}],
  items:[{t:['消息'],h:'志效將登 Viña del Mar 音樂節，成首位受邀的 K-pop solo 歌手（EMITHAUS 11/28 公布）',s:[['The Korea Times','https://www.koreatimes.co.kr/entertainment/20261128/twices-jihyo-to-perform-at-major-latin-american-music-festival']]}]},
 {k:'2027-03-13',mem:['misamo'],ev:[{kind:'演出',t:'MISAMO 出席高雄「2027 時代櫻花季」',d:'高雄夢時代 正對面廣場（活動 3/12～3/14）'}],
@@ -320,7 +327,7 @@ function cal(){
 }
 function item(i){
  const meta=i.t.map(e).join('・')+(i.sub?`　<span class="sub">${e(i.sub)}</span>`:'');
- return `<li class="item"><div><p class="meta">${meta}</p><h4>${e(i.h)}</h4><div class="src">${i.s.map(([a,u])=>`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`).join('')}</div>${i.wait?`<span class="flag">${e(i.wait)}</span>`:''}</div></li>`;
+ return `<li class="item"><div><p class="meta">${meta}</p><h4>${e(i.h)}</h4><div class="src">${i.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div>${i.wait?`<span class="flag">${e(i.wait)}</span>`:''}</div></li>`;
 }
 function show(k){
  const x=by[k];if(!x)return;
@@ -334,13 +341,14 @@ function show(k){
  ${x.items.length?`<ol class="items">${x.items.map(item).join('')}</ol>`:`<div class="empty">${e(x.empty||'')}</div>`}
  ${x.skip?`<div class="sec"><h3>同場加映</h3><span></span></div><p class="skip">${e(x.skip).replace('{X}','<a href="https://x.com/saidanotes" target="_blank" rel="noopener">X</a>')}</p>`:''}`;
 }
-grid.addEventListener('click',ev=>{const b=ev.target.closest('button.cell');if(!b)return;show(b.dataset.k);try{history.replaceState(null,'','#d'+b.dataset.k.replace(/-/g,''))}catch(_){}});
+grid.addEventListener('click',ev=>{const b=ev.target.closest('button.cell');if(!b)return;show(b.dataset.k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'});try{history.replaceState(null,'','#d'+b.dataset.k.replace(/-/g,''))}catch(_){}});
 document.getElementById('prev').addEventListener('click',()=>{ym=addM(ym,-1);cal()});
 document.getElementById('next').addEventListener('click',()=>{ym=addM(ym,1);cal()});
-document.getElementById('today').addEventListener('click',()=>{ym=todayK.slice(0,7);if(ym<first)ym=first;if(ym>last)ym=last;cal()});
+const todayPick=()=>by[todayK]?todayK:[...D].reverse().find(x=>x.k<=todayK&&x.items.length)?.k||D[0].k;
+document.getElementById('today').addEventListener('click',()=>{const k=todayPick();show(k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'});try{history.replaceState(null,'','#d'+k.replace(/-/g,''))}catch(_){}});
 const fromHash=()=>{const h=location.hash.slice(1);return /^d\d{8}$/.test(h)?`${h.slice(1,5)}-${h.slice(5,7)}-${h.slice(7,9)}`:null};
 addEventListener('hashchange',()=>{const k=fromHash();if(k)show(k)});
-const pick=fromHash()||(by[todayK]?todayK:[...D].reverse().find(x=>x.k<=todayK&&x.items.length)?.k||D[0].k);
+const pick=fromHash()||todayPick();
 {const used=new Set(D.flatMap(x=>x.mem));document.getElementById('key').innerHTML=Object.keys(MN).filter(p=>used.has(p)).map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');}
 cal();show(pick);
 }
