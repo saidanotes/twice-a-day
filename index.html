@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWICE A DAY</title>
+<meta name="claude:search" content="粉絲做的月曆行程表，像紙本手帳：可以切換月份，有行程的日子寫出行程種類並用彩色短線標出成員。點某一天，右邊（手機在下面）列出當天行程，以及挑選過、翻成繁體中文的花絮、訪談、公告連結，每則附選入理由與出處。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<!--
+ 本機測試版（2026-12-13 起）：先在這個檔案改、測完，蘇打說可以了才更新線上版
+ 線上版：https://claude.ai/artifact/R5cfnjxB3dM71MaJ3BFAPD（slug c30048da-3b68-40e8-980b-25c14d54e81c）
+
+ 設計規則（來自收藏「叫 AI 做設計要給具體規則」＋阿波補的 4 條）
+ 1. 間距只用 8 的倍數：8 16 24 32 48 64
+ 2. 字重只用兩種：內文 400、標題 600
+ 3. 文字和背景對比至少 4.5:1（已實際算過，最低 6.6:1）
+ 4. 字級只用五級：14 16 20 28 40
+ 5. 只有一個強調色（紗夏紫），底色用多賢白，其他都是墨色和灰
+ 6. 不用陰影、不用漸層、不用膠囊形；圓角統一 4px
+ 7. 成員用細色線，不用圓點；色線對比至少 3:1
+-->
+<style>
+:root{color-scheme:light dark;
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;
+--bg:light-dark(#ffffff,#141120);
+--cell:light-dark(#ffffff,#1d1930);--blank:light-dark(#f6f3fb,#141120);
+--ink:light-dark(#1e1830,#f1eefa);
+--mute:light-dark(#5a5270,#b2aac8);
+--line:light-dark(#e6e0f2,#342d4a);
+--acc:light-dark(#6a3fc8,#b9a1ff);
+--on-acc:light-dark(#ffffff,#141120);
+--edge:light-dark(#8a82a0,transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,b,strong{font-weight:600}
+a{color:var(--acc);text-underline-offset:4px}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.page{max-width:1088px;margin:0 auto;padding:var(--s6) max(5vw,var(--s2)) var(--s8)}
+/* 頁首 */
+header{position:relative}
+.logo{position:absolute;right:0;top:calc(-1 * var(--s1));width:160px;height:auto;opacity:.35;pointer-events:none}
+@media (max-width:560px){.logo{width:96px}}
+.eyebrow{font-size:14px;color:var(--mute);letter-spacing:.08em}
+h1{font-size:40px;line-height:1.2;margin-top:var(--s1)}
+.lede{margin-top:var(--s2);max-width:36em;color:var(--mute)}
+.note{margin-top:var(--s2);font-size:14px;color:var(--mute);border-left:2px solid var(--acc);padding-left:var(--s2)}
+/* 兩欄：月曆＋當天 */
+.layout{display:grid;gap:var(--s6);margin-top:var(--s6)}
+@media (min-width:880px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.day{position:sticky;top:var(--s3)}}
+/* 月曆 */
+.mhead{display:flex;align-items:center;gap:var(--s2);border-bottom:2px solid var(--ink);padding-bottom:var(--s2)}
+.mhead h2{font-size:28px;line-height:1.2;flex:1}
+.mhead h2 small{font-size:16px;font-weight:400;color:var(--mute);margin-left:var(--s1)}
+.nav{appearance:none;background:none;border:1px solid var(--line);border-radius:4px;width:48px;height:48px;cursor:pointer;font-size:20px}
+.nav:disabled{opacity:.35;cursor:default}
+.tod{appearance:none;background:none;border:0;cursor:pointer;color:var(--acc);font-size:14px;padding:var(--s1);min-height:48px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.wdh,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wdh span{font-size:14px;color:var(--mute);padding:var(--s1) 0;text-align:left;padding-left:var(--s1)}
+.grid{gap:1px;background:var(--line);border:1px solid var(--line)}
+.cell{appearance:none;border:0;border-radius:0;background:var(--cell);min-height:88px;padding:var(--s1);display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:var(--s1)}
+.cell.blank{background:var(--blank)}
+i.lt{outline:1px solid var(--edge);outline-offset:-1px}
+.num{font-size:14px;color:var(--mute);line-height:1.2}
+.cell.has{cursor:pointer}
+.cell.has .num{color:var(--ink);font-weight:600}
+.kind{font-size:14px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bars{margin-top:auto;display:flex;gap:var(--s1)}
+.bars i{height:4px;flex:1;border-radius:2px}
+.cell.now .num::after{content:"今天";display:block;font-weight:400;color:var(--acc)}
+.cell.has:hover{background:light-dark(#f3effb,#262040)}
+.cell.has[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.cell[aria-pressed=true] .num,.cell[aria-pressed=true] .num::after{color:var(--on-acc)}
+.cell[aria-pressed=true] .bars i{background:var(--on-acc)!important}
+@media (max-width:560px){.cell{min-height:64px}.kind{display:none}.cell.now .num::after{content:"今"}}
+.key{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin-top:var(--s2);font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:var(--s1)}
+.key i{width:24px;height:4px;border-radius:2px;display:inline-block}
+/* 當天 */
+.dhead{border-bottom:2px solid var(--ink);padding-bottom:var(--s2)}
+.dlabel{font-size:14px;color:var(--mute)}
+.dhead h2{font-size:28px;line-height:1.2;margin-top:var(--s1)}
+.who{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin-top:var(--s1);font-size:14px;color:var(--mute)}
+.who span{display:inline-flex;align-items:center;gap:var(--s1)}
+.who i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.ev{display:grid;grid-template-columns:80px minmax(0,1fr);gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.ev .k{font-size:14px;color:var(--acc);font-weight:600}
+.ev h3{font-size:20px;line-height:1.4}
+.ev p{color:var(--mute);font-size:14px;margin-top:var(--s1)}
+.flag{display:inline-block;font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 var(--s1);margin-top:var(--s1)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s4)}
+.sec h3{font-size:20px}
+.sec span{font-size:14px;color:var(--mute)}
+.items{list-style:none;margin:var(--s2) 0 0;padding:0;counter-reset:n}
+.item{counter-increment:n;display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--line)}
+.item::before{content:counter(n,decimal-leading-zero);font-size:14px;color:var(--mute)}
+.meta{font-size:14px;color:var(--mute)}
+.meta .sub{color:var(--acc);font-weight:600}
+.item h4{font-size:16px;line-height:1.6;margin-top:var(--s1)}
+.src{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);font-size:14px;margin-top:var(--s1)}
+.skip{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line);color:var(--mute)}
+.empty{margin-top:var(--s2);padding:var(--s3);border:1px dashed var(--line);border-radius:4px;color:var(--mute);font-size:14px}
+footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:grid;gap:var(--s1)}
+</style>
+</head>
+<body>
+<div class="page">
+ <header>
+  <!-- TWICE logo：Wikimedia Commons「File:Logo of TWICE.svg」（作者 JYP Entertainment，標為公有領域的簡單圖形文字），取「TW」圖形；顏色用 TWICE 代表色杏桃 #FCC89B→桃紅 #FF5FA2（蘇打 12/13 指定，設計規則 5、6 的例外） -->
+  <svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141.1168 136"><defs><linearGradient id="twg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCC89B"/><stop offset="1" stop-color="#FF5FA2"/></linearGradient></defs><path fill="url(#twg)" d="M129.7361,57.4615a14.4729,14.4729,0,0,1,1.5537-1.3589,6.3359,6.3359,0,0,1,8.3177,1.1844,7.9791,7.9791,0,0,1,1.4248,4.0084c.6963,5.2964-3.0076,9.6044-7.4418,11.6319-.6479.2963-1.3325.5148-2.0072.7489-.38.1317-.5891.2878-.5235.7687a32.405,32.405,0,0,1-.09,7.9648,73.5184,73.5184,0,0,1-5.34,20.1725,56.6463,56.6463,0,0,1-8.2139,14.1861,31.0262,31.0262,0,0,1-11.4836,9.242,23.2135,23.2135,0,0,1-13.138,1.7249,18.1394,18.1394,0,0,1-8.8734-4.3218c-1.0439-.8723-2.01-1.8381-2.9742-2.7276-1.2482.98-2.4466,2.06-3.7767,2.9407-4.6737,3.0954-9.7639,4.9016-15.4471,4.4078a21.5415,21.5415,0,0,1-9.6692-3.4184c-5.5285-3.4928-8.5362-8.7052-10.0038-14.9426a51.1608,51.1608,0,0,1-.79-15.7323A116.8615,116.8615,0,0,1,44.14,75.8794c1.6348-6.9085,3.466-13.7712,5.2605-20.6411,1.1906-4.5581,2.4671-9.0938,3.7012-13.6406a6.132,6.132,0,0,0,.0958-.647c-1.0081-.0815-1.9751-.1919-2.945-.2324a61.6288,61.6288,0,0,0-10.4815.3727c-5.4542.704-10.7163,2.0064-15.4869,4.8872a25.744,25.744,0,0,0-7.93,8.1c-2.8069,4.1961-3.6293,8.89-3.4147,13.8386.3633,8.3786,6.1268,14.1531,13.4877,16.0721.6869.1792,1.4027.2478,2.2154.3865a4.61,4.61,0,0,1-.4124.4656q-5.8066,4.8289-11.6216,9.648c-1.0157.84-2.0789,1.6233-3.0842,2.4753a1.7845,1.7845,0,0,1-1.8024.3495c-5.5481-1.6227-8.9875-5.322-10.69-10.7722C-.4264,81.8721-.1553,77.18.7138,72.46A53.5436,53.5436,0,0,1,8.8569,52.28,66.94,66.94,0,0,1,20.4486,39.2639,82.87,82.87,0,0,1,38.4018,27.2972,60.88,60.88,0,0,1,55.2949,21.613c4.7632-.8228,9.5692-1.4,14.3591-2.0657,5.1957-.7219,10.398-1.397,15.5914-2.1346a136.9951,136.9951,0,0,0,16.34-3.2471,51.7247,51.7247,0,0,0,15.1546-6.38A31.4776,31.4776,0,0,0,124.25.9332c.2063-.261.4367-.503.8127-.9332,0,1.02-.0072,1.8384.0012,2.6564a61.7171,61.7171,0,0,1-1.3149,14.3566c-1.5027,6.6257-4.3936,12.486-9.5458,17.0639A30.7462,30.7462,0,0,1,102.47,40.4022a42.2724,42.2724,0,0,1-9.8022,1.7963c-3.059.1789-6.1323.1472-9.1992.1442-1.5071-.0015-3.0135-.1763-4.5214-.2026a1.0656,1.0656,0,0,0-.7845.5293Q74.87,49.7367,71.6405,56.833c-3.09,6.7806-5.9346,13.66-8.3536,20.7132a99.7777,99.7777,0,0,0-3.9278,14.6145,41.1133,41.1133,0,0,0-.5538,14.2969,15.37,15.37,0,0,0,5.1881,9.66,8.4549,8.4549,0,0,0,12.2074-.901.8549.8549,0,0,0,.047-1.19,40.718,40.718,0,0,1-4.4455-11.01c-1.3993-5.8419-1.7068-11.7035.0674-17.5332A19.22,19.22,0,0,1,78.9644,75.03a14.1737,14.1737,0,0,1,9.8748-2.8521c5.7365.605,9.8713,3.3887,11.6443,9.4772a22.5559,22.5559,0,0,1-.7557,14.09c-2.2137,6.3475-5.9759,11.75-10.3433,16.7741-.3459.398-.6809.81-1.0628,1.171-.3186.3014-.3011.5075-.0182.8323a7.3631,7.3631,0,0,0,4.242,2.2178c3.3158.7212,6.2606-.3255,9.0592-1.9191,4.0536-2.3081,6.7843-5.8537,8.9469-9.8874a36.8432,36.8432,0,0,0,3.6333-9.9433,39.9663,39.9663,0,0,0-.9842-21.2725,18.8814,18.8814,0,0,0-3.5469-6.1219,23.7677,23.7677,0,0,1-2.2709-3.0467,3.9483,3.9483,0,0,1,.1171-4.4833c2.5417-3.71,5.9158-5.9888,10.5816-5.7821a8.3556,8.3556,0,0,1,5.83,2.9314c1.3437,1.4605,2.5043,3.0879,3.79,4.6036a4.17,4.17,0,0,0,3.52,1.6314,1.9675,1.9675,0,0,0,1.8549-2.6246,4.7146,4.7146,0,0,0-2.4-2.83C130.4334,57.8557,130.1885,57.7182,129.7361,57.4615Zm-46.2775,47.07c.3046-.3628.4743-.552.63-.7522a31.5518,31.5518,0,0,0,4.2061-7.1665A17.4276,17.4276,0,0,0,89.7831,90.07c.0263-1.9069-.736-3.3179-2.0762-3.8629a3.9556,3.9556,0,0,0-4.2777,1.0482,6.38,6.38,0,0,0-1.4325,3.2463,27.8407,27.8407,0,0,0,.7364,12.0153C82.8978,103.1483,83.1736,103.75,83.4586,104.5318Z"/></svg>
+  <p class="eyebrow">SDN 追星手帳</p>
+  <h1>TWICE A DAY</h1>
+  <p class="lede">點月曆上寫了字的日子，會列出當天的行程，和精選過的花絮、訪談、中字。</p>
+ </header>
+ <div class="layout">
+  <section aria-label="月曆">
+   <div class="mhead">
+    <h2 id="mt"></h2>
+    <button class="tod" id="today">回到今天</button>
+    <button class="nav" id="prev" aria-label="上個月">←</button>
+    <button class="nav" id="next" aria-label="下個月">→</button>
+   </div>
+   <div class="wdh"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+   <div class="grid" id="grid"></div>
+   <div class="key" id="key"></div>
+  </section>
+  <section class="day" id="detail" aria-live="polite"></section>
+ </div>
+ <footer>
+  <p>行事曆每日更新</p>
+  <p><a href="https://www.threads.com/@saidanotes" target="_blank" rel="noopener">@saidanotes</a> 製作</p>
+  <p id="subnote" hidden>中字由 @saidanotes 製作。</p>
+ </footer>
+</div>
+<script>
+{
+const MN={twice:'TWICE',misamo:'MISAMO',nayeon:'娜璉',jeongyeon:'定延',momo:'MOMO',sana:'SANA',jihyo:'志效',mina:'MINA',dahyun:'多賢',chaeyoung:'彩瑛',tzuyu:'子瑜'};
+// 代表色：成員依蘇打 12/8 提供；TWICE＝官方杏桃＋霓虹桃紅；MISAMO＝MOMO、SANA、MINA 三人色接成一條
+const MC={twice:['#FCC89B','#FF5FA2'],misamo:['#FF8DA1','#9B7DD4','#6DCDB8'],nayeon:['#5BC2E7'],jeongyeon:['#C5D97A'],momo:['#FF8DA1'],sana:['#9B7DD4'],jihyo:['#FFC56E'],mina:['#6DCDB8'],dahyun:['#FFFFFF'],chaeyoung:['#EE2737'],tzuyu:['#005EB8']};
+const LIGHT=new Set(['#FFFFFF','#FCC89B','#FFC56E','#C5D97A']);
+const line=p=>{const c=MC[p]||['#888888'],n=c.length;
+ const bg=n===1?c[0]:'linear-gradient(90deg,'+c.map((v,i)=>`${v} ${(i*100/n).toFixed(2)}% ${((i+1)*100/n).toFixed(2)}%`).join(',')+')';
+ return `<i class="${c.some(v=>LIGHT.has(v))?'lt':''}" style="background:${bg}"></i>`};
+const D=[
+{k:'2026-12-01',mem:['jihyo','nayeon','sana'],ev:[{kind:'行程',t:'志效 JYP bubble 個人聊天關閉',d:'改用 EMITHAUS 的 bubble with STARS 個人泡泡，官方公告訂閱天數怎麼保留'},{kind:'發行',t:'娜璉〈BABY ANGEL〉編舞影片',d:''},{kind:'品牌',t:'SANA 成為巴西拖鞋品牌 Havaianas 全球大使',d:''},{kind:'節目',t:'SANA 主持 MUSIC BANK GLOBAL FESTIVAL 日本場預告',d:'擔任 12/12 首日主持'}],
+ items:[
+  {t:['公告'],h:'志效個人泡泡開通：舊訂閱天數怎麼保留',s:[['EMITHAUS 官方 X','https://x.com/EMITHAUS/status/2127645966723662114']]},
+  {t:['節目'],h:'志效上 YouTube 節目《길연》第 5 集（有英文字幕）',s:[['YouTube','https://youtu.be/BLzkV3uAAjc']]},
+  {t:['品牌'],h:'SANA IG：「welcome to my HavaiANAS era」',s:[['SANA IG','https://www.instagram.com/p/DgZ8fcRmHq3/']]},
+  {t:['消息'],h:'MUSIC BANK GLOBAL FESTIVAL IN JAPAN 主持：SANA 主持首日',s:[['Soompi','https://www.soompi.com/article/1880199wpp/2026-music-bank-global-festival-in-japan-announces-additional-lineup']]}
+ ],skip:'遺珠們：SANA 的 COVERNAT 冬季形象照（12/1～12/3 每天一組）。'},
+{k:'2026-12-02',mem:['dahyun','twice','jeongyeon','sana'],ev:[{kind:'發行',t:'多賢客串 NiziU〈Jolly Jolly〉MV',d:''},{kind:'發行',t:'TWICE《THIS IS FOR》日本場 DVD／藍光發行',d:'日本 MUFG 國立競技場公演'},{kind:'發行',t:'定延出演 matt matt〈nevermind〉MV',d:''},{kind:'出國',t:'SANA 出發去日本',d:'金浦機場，抱著 MU 娃娃'}],
+ items:[
+  {t:['官方'],h:'NiziU〈Jolly Jolly〉MV 公開，多賢客串',s:[['YouTube MV','https://youtu.be/AE8HrVUTqaU']]},
+  {t:['照片'],h:'NiziU IG 發和多賢的合照',s:[['NiziU IG','https://www.instagram.com/p/DgcF7qrmQFI/?img_index=3']]},
+  {t:['公告'],h:'日本國立競技場公演 DVD／藍光發售',s:[['TWICE JAPAN 官方 X','https://x.com/JYPETWICE_JAPAN/status/2108392006934208514']]},
+  {t:['官方'],h:'定延出演 matt matt〈nevermind〉MV',s:[['YouTube','https://youtu.be/AIK5BcwUFgA']]}
+ ],skip:'遺珠們：SANA IG 新貼文（⌛️🎞️）、SANA 在 IG 上傳福岡照片等約 2 則。'},
+{k:'2026-12-03',mem:['sana','dahyun','nayeon','mina'],ev:[{kind:'活動',t:'SANA 出席東京 Ralph Lauren MIDTOWN ICE RINK 開幕',d:'同場被提早慶生'},{kind:'公告',t:'多賢確定參加《Pocha Rhapsody in Singapore》',d:''},{kind:'節目',t:'娜璉 Podcast〈AT NAYEON’s〉EP.03',d:'來賓是 MINA'}],
+ items:[
+  {t:['小故事'],h:'SANA 受訪說年底有假期又有自己的生日，很期待',s:[['YouTube 採訪影片','https://youtu.be/KjVHp7K5ib0']]},
+  {t:['公告'],h:'多賢確定參加《Pocha Rhapsody in Singapore》',s:[['iMBC 新聞','https://enews.imbc.com/News/RetrieveNewsInfo/526883']]},
+  {t:['花絮'],h:'NiziU 發〈Jolly Jolly〉× 多賢合跳影片',s:[['NiziU YouTube Shorts','https://youtube.com/shorts/ZfboBv1gftw'],['NiziU IG','https://www.instagram.com/reel/Dgewivph4hc/']]},
+  {t:['節目'],h:'娜璉 Podcast〈AT NAYEON’s〉EP.03，來賓 MINA',s:[['YouTube','https://youtu.be/TIWvWL6SGlM'],['Spotify','https://open.spotify.com/episode/1wCwvrHbwpS1sNQuY68ZCb']]}
+ ],skip:'遺珠們：DVD「Message from ONCE」影片、日本《めざましテレビ》預告 SANA 出演等約 2 則。'},
+{k:'2026-12-04',mem:['nayeon','jihyo','dahyun'],ev:[{kind:'演唱會',t:'娜璉 OPEN! DREAM WORLD 夢想音樂節',d:'高雄夢時代；用中文和 ONCE 打招呼'},{kind:'發行',t:'志效官方 YouTube 頻道開張、〈Prologue〉預告公開',d:'EMITHAUS'},{kind:'出國',t:'多賢出發去高雄參加 AAA 2026',d:'金浦機場'}],
+ items:[
+  {t:['消息'],h:'娜璉高雄開唱，無預警走下台，粉絲嗨翻',s:[['鏡週刊','https://www.mirrormedia.mg/external/setn_1949868']]},
+  {t:['官方'],h:'志效〈Prologue〉預告',s:[['YouTube','https://youtu.be/BEvufe_H1GA']]},
+  {t:['公告'],h:'志效官方 YouTube 頻道開張',s:[['志效 YouTube 頻道','https://www.youtube.com/@zyozyoofficial']]}
+ ],skip:'遺珠們：MOMO 寫真集《Yes, I am MOMO.》日本預購、日本雜誌 IG 的 SANA Ralph Lauren 活動影片、多賢金浦機場新聞照和 IG 限動等約 4 則。'},
+{k:'2026-12-05',mem:['tzuyu','dahyun'],ev:[{kind:'頒獎典禮',t:'AAA 2026 第一天（高雄）',d:'子瑜主持；多賢台下大笑為她加油'},{kind:'頒獎典禮',t:'多賢 AAA 二冠：K-POP Grand Presence、新人賞（演員）',d:'新人賞作品《Love Me》'}],
+ items:[
+  {t:['得獎感言'],sub:'saidanotes 中字',h:'多賢 AAA 兩段得獎感言',s:[['SDN中字 X','https://x.com/saidanotes/status/2129231596666679712'],['SDN中字 Threads','https://www.threads.com/share/F_MeixBai']]},
+  {t:['官方'],h:'多賢在 AAA 2026 拿下兩個獎',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2129214069064536568']]},
+  {t:['成員說'],h:'多賢：見到 ONCE 很幸福，明年會帶新作品回來',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2129236026703192109']]},
+  {t:['花絮'],h:'子瑜主持 AAA，多賢在台下大笑為她加油',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129158721922011163']]}
+ ],skip:'遺珠們：多賢的 AAA 紅毯造型、多賢和文相敏同台、AAA 結束時多賢和子瑜挽手揮手、多賢 IG 用子瑜〈Fly〉當 AAA 貼文配樂、SANA × YSL Beauty、SANA IG 的 Ralph Lauren 聖誕熊影片、MOMO 寫真集預購和影片、娜璉〈BABY ANGEL〉練舞影片、DVD 發售紀念聽歌派對等約 19 則。'},
+{k:'2026-12-06',mem:['tzuyu','dahyun','nayeon','twice'],ev:[{kind:'頒獎典禮',t:'AAA 2026 第二天（高雄）',d:'多賢、子瑜在 AAA 各拿兩座獎'},{kind:'節目',t:'娜璉上 SBS《Running Man》',d:''},{kind:'發行',t:'娜璉新歌〈NA-sty〉',d:''}],
+ items:[
+  {t:['照片'],h:'多賢和子瑜在 AAA 2026 各拿兩座獎',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129574798401667126']]},
+  {t:['小故事'],h:'AAA 第二天沒有多賢，子瑜很難過',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129377986864718305']]},
+  {t:['花絮'],h:'ITZY 彩領和多賢合跳〈Lovesick〉挑戰',s:[['ITZY 官方 X','https://x.com/ITZYofficial/status/2129470989461508245']]},
+  {t:['官方'],h:'娜璉新歌〈NA-sty〉收聽連結＋短影片',s:[['TWICE 官方 X（短影片）','https://x.com/JYPETWICE/status/2129546413571019214'],['收聽連結','https://NAYEON.lnk.to/NAsty']]},
+  {t:['本週精選'],h:'TWN 本週精選 #1',s:[['@saidanotes X','https://x.com/saidanotes/status/2129524726603436255']]}
+ ],skip:'遺珠們：多賢回韓國的金浦機場影片、多賢 IG 的 AAA 感謝貼文、多賢說子瑜送點心到飯店幫她加油（韓國新聞）、MISAMO 在 F1 阿布達比各自挺的車手、MINA 和 SANA 的小紅書「你算哪塊小餅乾」短片、娜璉〈IM NAYEON〉Shorts、MOMO 寫真集影片等約 22 則。'},
+{k:'2026-12-07',mem:['misamo','jihyo'],ev:[{kind:'活動',t:'MISAMO 出席 F1 阿布達比站',d:'以特別嘉賓身分出席賽季最終站，排位賽後頒發 Pirelli 桿位獎給 Red Bull 車手 Isack Hadjar；三人也在維修區、VIP 區和車手合照'},{kind:'發行',t:'志效〈Prologue.1 A NEW CHAPTER〉公開',d:'獨立後新篇章的紀錄片（11 分 38 秒）'},{kind:'發行',t:'志效〈Prologue.2 TO ONCE〉公開',d:'最想先和 ONCE 分享的話（9 分 35 秒）'}],
+ items:[
+  {t:['紀錄片'],sub:'saidanotes 中字',h:'志效〈Prologue.1 A NEW CHAPTER〉完整中字',s:[['JIHYO YouTube','https://youtu.be/ieurKqc3W44'],['SDN中字 YouTube','https://youtu.be/F4c_im1t5yk']]},
+  {t:['官方'],h:'志效〈Prologue.2 TO ONCE〉（官方有附繁體中文字幕）',s:[['JIHYO YouTube','https://www.youtube.com/watch?v=-1rjaH1gwgQ']]},
+  {t:['照片'],h:'SANA 本人 IG 發 F1 貼文「F1🏎️❤️‍🔥」',s:[['SANA IG','https://instagram.com/p/DgpHn6jHCLK/']]},
+  {t:['照片'],h:'MISAMO 和 Mercedes 車手 George Russell 合照',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129889237038506118']]},
+  {t:['成員互動'],h:'彩瑛為多賢、子瑜在 AAA 得獎感到驕傲',s:[['cr @godmitzu','https://x.com/godmitzu/status/2129875428143739265']]}
+ ],skip:'遺珠們：同一場 F1 的照片、配樂短片和媒體 IG 共約 14 則。'},
+{k:'2026-12-08',mem:['misamo','dahyun','tzuyu','chaeyoung'],ev:[{kind:'回國',t:'MISAMO 結束 F1 行程，回到韓國',d:'仁川機場入境'},{kind:'頒獎典禮',t:'AAA 2026 影像陸續公開',d:'多賢、子瑜同場'},{kind:'消息',t:'彩瑛個人公司「LIL FANTASY（릴판타지）」曝光',d:'韓媒報導：公司 10/27 成立，彩瑛擔任內部理事，CEO 另有其人；名字來自她的個人專輯《Lil Fantasy Vol. 1》'}],
+ items:[
+  {t:['花絮'],h:'AAA 典禮上，多賢笑著看子瑜主持',s:[['韓媒 YouTube','https://youtu.be/PLl15S7s340']]},
+  {t:['花絮'],h:'多賢和子瑜在 AAA 一起擺姿勢、擁抱',s:[['韓媒 YouTube','https://youtu.be/VNQu2ml03CE']]},
+  {t:['照片','翻譯'],h:'SANA IG：「很感謝這次難忘的 F1 體驗和所有回憶」',s:[['SANA IG','https://instagram.com/p/Dgq95LAn5Ag/']]},
+  {t:['照片'],h:'SANA 拿著 Russell 簽名的 Mercedes 帽子',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130144600660545622']]},
+  {t:['照片'],h:'MISAMO 在阿布達比最後一天一起去法拉利世界',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130284687830499568']]},
+  {t:['消息'],h:'彩瑛個人公司「LIL FANTASY」10 月就成立了',s:[['運動京香','https://sports.khan.co.kr/en/article/202612081103007']]}
+ ],skip:'遺珠們：F1 照片、攝影師 IG、AAA 總製作人 IG 等約 12 則。'},
+{k:'2026-12-09',mem:['misamo','dahyun'],ev:[{kind:'官方',t:'TWICE 官方發 MISAMO F1 照片',d:'X、IG 同時發；Pirelli 也發了 Hot Laps 影片'}],
+ items:[
+  {t:['花絮'],h:'MISAMO 坐 F1 Hot Laps 副駕，三人一路尖叫',s:[['TWICE IG','https://www.instagram.com/reel/DguN0-7IA3X/']]},
+  {t:['成員說'],h:'MINA：在法拉利世界，她和 MOMO 在旁邊看 SANA 玩遊樂設施',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130576675624681822']]},
+  {t:['成員互動','翻譯'],h:'子瑜 IG 寫「我們多賢歐尼🥹🥹我愛妳」，多賢用中文回「Wo ai ni 💙🤍」',s:[['子瑜 IG','https://instagram.com/p/DgsQmBqEV9q/']]},
+  {t:['官方'],h:'Mercedes F1 車隊官方發 MISAMO 和 Russell 的照片',s:[['Mercedes 官方 X','https://x.com/MercedesAMGF1/status/2130619292978704628']]}
+ ],skip:'遺珠們：F1 Paddock Club 短片、AAA 總製作人 IG 等約 4 則。'},
+{k:'2026-12-10',mem:['sana','misamo'],ev:[{kind:'品牌',t:'SANA 東京 Ralph Lauren 聖誕活動影片公開',d:''},{kind:'公告',t:'MISAMO 三週年快閃店「CCC」週邊通知',d:'日本官方發布'}],
+ items:[
+  {t:['品牌'],h:'SANA 體驗東京 Ralph Lauren 聖誕活動',s:[['Ralph Lauren 官方 X','https://x.com/RalphLauren/status/2130696330557472834']]},
+  {t:['公告'],h:'MISAMO 三週年快閃店「CCC」部分官方週邊的道歉與通知',s:[['TWICE JAPAN 官網','https://www.twicejapan.com/news/detail/2084']]},
+  {t:['小故事'],h:'RESCENE MINAMI 送娜璉麻糬起司蛋糕，是先問 SANA 娜璉喜歡什麼',s:[['cr @godmitzu','https://x.com/godmitzu/status/2130971485120405567']]}
+ ],skip:'遺珠們：Vogue Japan 六段沒講話的影片、SANA 限動。志效泡泡截圖是付費內容喔！'},
+{k:'2026-12-11',mem:['misamo','nayeon','dahyun','sana'],ev:[{kind:'出國',t:'娜璉和 MISAMO 出發去日本',d:'參加 2026 MUSIC BANK GLOBAL FESTIVAL IN JAPAN；金浦機場'}],
+ items:[
+  {t:['訪談'],sub:'saidanotes 中字',h:'MISAMO × Complex MENA 短訪',s:[['Complex MENA IG','https://instagram.com/p/DgxbQwPxhKp/'],['SDN中字 Shorts','https://youtube.com/shorts/0lFIkoITPv0']]},
+  {t:['花絮'],sub:'saidanotes 中字',h:'NiziU〈Jolly Jolly〉MV 拍攝花絮裡的多賢',s:[['NiziU MV 花絮 YouTube','https://youtu.be/fRZSy3_1_iE'],['SDN中字 X','https://x.com/saidanotes/status/2131416887229927513'],['SDN中字 Threads','https://www.threads.com/@saidanotes/post/Dg1LnPhin_U']]},
+  {t:['官方'],h:'SANA 短片「うんうん💜」',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131252643108454807']]},
+  {t:['照片'],h:'娜璉傳了和成員的自拍：SANA×MINA、SANA×娜璉等',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131277930936648079']]}
+ ],skip:'遺珠們：機場新聞照等。'},
+{k:'2026-12-12',mem:['misamo','sana','nayeon','jihyo'],ev:[{kind:'演出',t:'MUSIC BANK GLOBAL FESTIVAL IN JAPAN 首日',d:'日本國立競技場；SANA 和演員金材原一起主持，娜璉、MISAMO 演出'}],
+ items:[
+  {t:['官方'],h:'娜璉和 MISAMO 出席 MUSIC BANK GLOBAL FESTIVAL IN JAPAN 的官方照片',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131731633179099148']]},
+  {t:['花絮'],h:'SANA 和金材原一起主持首日',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131662839257464912']]},
+  {t:['演出'],h:'MISAMO 唱〈Confetti〉〈New Look〉，第一次唱〈Identity〉韓文版',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131702617671901414']]},
+  {t:['官方'],h:'娜璉、MOMO、SANA、MINA「NaMiSaMo🎹」短片',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131743431034835238']]},
+  {t:['成員互動'],h:'台上 SANA 想和 MINA 比愛心，MINA 沒看到，之後還為此道歉',s:[['cr @godmitzu','https://x.com/godmitzu/status/2131714583823777917'],['cr @godmitzu（道歉）','https://x.com/godmitzu/status/2131746469023752652']]},
+  {t:['官方'],h:'SANA 和 Hearts2Hearts JIWOO 一起拍挑戰',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2131747344177922526']]},
+  {t:['官方'],h:'志效〈Prologue〉1、2 在官方 YouTube 頻道上了多國語言字幕',s:[['Prologue.1','https://youtu.be/ieurKqc3W44'],['Prologue.2','https://www.youtube.com/watch?v=-1rjaH1gwgQ']]}
+ ],skip:'遺珠們：娜璉和 aespa WINTER 的〈BABY ANGEL〉挑戰、JYP NATION 大合照、SANA 和 JIWOO 擁抱、子瑜 OWNDAYS 新加坡影片等約 4 則。'},
+{k:'2026-12-21',mem:['twice'],ev:[{kind:'快閃店',t:'JYP FLAGSHIP TOKYO「2027 日本年曆（CHAT 24/7）」快閃店',d:'12/21～2027/1/17，需抽選預約'}],
+ items:[{t:['公告'],h:'快閃店公告與抽選預約',s:[['TWICE JAPAN 官方 X','https://x.com/JYPETWICE_JAPAN/status/2129772900182073586']]}]},
+{k:'2026-12-24',mem:['nayeon'],ev:[{kind:'演出',t:'娜璉出演 2026 SBS 歌謠大戰',d:'第一天（12/24）；一山 KINTEX'}],
+ items:[{t:['消息'],h:'2026 SBS 歌謠大戰 30 週年最終陣容：娜璉排在 12/24 第一天',s:[['BNT News','https://www.bntnews.co.kr/article/view/bnt202612100266']]}]},
+{k:'2026-12-26',mem:['nayeon'],ev:[{kind:'頒獎典禮',t:'娜璉主持 2026 KBS 演藝大賞',d:'晚上 9:20，KBS 2TV 直播；和申東燁、成始璄一起主持，娜璉第一次主持頒獎典禮'}],
+ items:[{t:['消息'],h:'2026 KBS 演藝大賞主持人確定：申東燁、成始璄、娜璉',s:[['Star Daily News','https://www.stardailynews.co.kr/news/articleView.html?idxno=603015']]}]},
+{k:'2026-12-30',mem:['jeongyeon'],ev:[{kind:'電影',t:'定延參演電影《新兵 The Movie》上映',d:'韓國上映；定延飾演護理軍官「柳定延」，第一次演電影'}],
+ items:[{t:['消息'],h:'《新兵 The Movie：軍醫院裡有鬼》確定 12/30 上映',s:[['日刊體育','https://isplus.com/article/view/isp202610290013']]}]},
+{k:'2027-01-16',mem:['jihyo'],ev:[{kind:'頒獎典禮',t:'志效主持 D Awards 2027（仁川）',d:'仁川南洞體育館；志效擔任主持，也是演出陣容。原定 1/15～1/16 在法國巴黎舉行，12/8 改到仁川'}],
+ items:[{t:['消息'],h:'D Awards 2027 從巴黎改到仁川舉行',s:[['Korea JoongAng Daily','https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763']]},{t:['消息'],h:'志效確定擔任 D Awards 第一位主持人和表演者',s:[['Star News','https://www.starnewskorea.com/en/music/2026/10/01/2026100117363852163']]}]},
+{k:'2027-01-23',mem:['nayeon'],ev:[{kind:'見面會',t:'娜璉《NA-sty》發售紀念 Meet & Greet（日本）',d:'在日本官方商店買單曲抽選參加：寫名字的簽名會 50 人、簽名會 50 人、雙人合照 30 人、送行會 200 人。地點和時間只通知中選者（1/12 公布中選）'}],
+ items:[{t:['公告'],h:'《NA-sty》日本預購開始，加碼抽 1/23 Meet & Greet（購買截止 12/20、序號登錄截止 12/25）',s:[['TWICE JAPAN 官網','https://www.twicejapan.com/news/detail/2059']]}]},
+{k:'2027-02-26',mem:['jihyo'],ev:[{kind:'演出',t:'志效登智利 Viña del Mar 國際歌曲節',d:'智利 Viña del Mar（音樂節 2/22～2/27）；第一位正式受邀的 K-pop solo 歌手，預計唱〈Killin’ Me Good〉〈Room〉。日期是智利當地時間：智利比台灣慢 11 小時，當地 2/26 晚上的演出，台灣大約是 2/27 上午'}],
+ items:[{t:['消息'],h:'志效將登 Viña del Mar 音樂節，成首位受邀的 K-pop solo 歌手（EMITHAUS 11/28 公布）',s:[['The Korea Times','https://www.koreatimes.co.kr/entertainment/20261128/twices-jihyo-to-perform-at-major-latin-american-music-festival']]}]},
+{k:'2027-03-13',mem:['misamo'],ev:[{kind:'演出',t:'MISAMO 出席高雄「2027 時代櫻花季」',d:'高雄夢時代 正對面廣場（活動 3/12～3/14）'}],
+ items:[{t:['公告'],h:'7-ELEVEN 台灣 Threads：「MSM部門會議通知🔔 3/13 高雄夢時代不見不散」',s:[['7-ELEVEN 台灣 Threads','https://www.threads.com/@7eleventw/post/DgzW6GViuFa']]}]}
+];
+// 成員生日（每年自動出現在行事曆）
+const BD={nayeon:'09-22',jeongyeon:'11-01',momo:'11-09',sana:'12-29',jihyo:'02-01',mina:'03-24',dahyun:'05-28',chaeyoung:'04-23',tzuyu:'06-14'};
+// 紀念日（每年自動出現，標題自動算第幾週年）
+const AD=[
+ {md:'06-28',y:2017,p:'twice',t:'TWICE 日本出道',d:'2017/6/28 以日本精選輯《#TWICE》在日本出道'},
+ {md:'07-07',y:2015,p:'twice',t:'TWICE 成團',d:'2015/7/7《SIXTEEN》最終回，決定九人成團'},
+ {md:'07-26',y:2023,p:'misamo',t:'MISAMO 出道',d:'2023/7/26 以日本首張迷你專輯《Masterpiece》出道'},
+ {md:'10-20',y:2015,p:'twice',t:'TWICE 出道',d:'2015/10/20 以〈Like OOH-AHH〉出道'},
+ {md:'11-03',y:2015,p:'twice',t:'ONCE 命名',d:'2015/11/3 公布粉絲名 ONCE：只要愛我們一次，我們就用兩倍的愛回報'}
+];
+{const ks=D.map(x=>x.k).sort(),[fy,fm]=ks[0].split('-').map(Number);
+ const R=[...Object.entries(BD).map(([p,md])=>({md,p,ev:()=>({kind:'生日',t:`${MN[p]} 生日`,d:''}),empty:'生日快樂！當天的本人貼文和應援會補在這裡。'})),
+  ...AD.map(a=>({md:a.md,p:a.p,ev:y=>({kind:'紀念日',t:`${a.t} ${y-a.y} 週年`,d:a.d}),empty:'紀念日快樂！當天的官方貼文會補在這裡。'}))];
+ for(let i=0;i<12;i++){const y=fy+Math.floor((fm-1+i)/12),m=(fm-1+i)%12+1,mm=String(m).padStart(2,'0');
+  for(const r of R){if(r.md.slice(0,2)!==mm)continue;const k=`${y}-${r.md}`,p=r.p;
+   const ev=r.ev(y);const x=D.find(z=>z.k===k);
+   if(x){x.ev.unshift(ev);if(!x.mem.includes(p))x.mem.unshift(p)}
+   else D.push({k,mem:[p],ev:[ev],items:[],empty:r.empty})}}
+ // 出道 1000 天、2000 天……（韓國粉絲算法：出道當天算第 1 天）；只在行事曆範圍內的才出現
+ const GD=[{p:'twice',t:'TWICE 出道',y:2015,m:10,d:20},{p:'twice',t:'TWICE 日本出道',y:2017,m:6,d:28},{p:'misamo',t:'MISAMO 出道',y:2023,m:7,d:26}];
+ const ws=new Date(fy,fm-1,1),we=new Date(fy,fm-1+12,0),f2=n=>String(n).padStart(2,'0');
+ for(const g of GD)for(let n=1000;;n+=1000){const dt=new Date(g.y,g.m-1,g.d+n-1);if(dt>we)break;if(dt<ws)continue;
+  const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,ev={kind:'紀念日',t:`${g.t} ${n} 天`,d:`從 ${g.y}/${g.m}/${g.d} 出道當天算第 1 天`},x=D.find(z=>z.k===k);
+  if(x){x.ev.unshift(ev);if(!x.mem.includes(g.p))x.mem.unshift(g.p)}
+  else D.push({k,mem:[g.p],ev:[ev],items:[],empty:'紀念日快樂！當天的官方貼文會補在這裡。'})}
+ // 每個週日：TWN 本週精選（從 2026/12/6 #1 開始編號；告假的週不佔編號）
+ // 要告假的週日寫進 LEAVE，例：'2026-12-20'
+ const LEAVE=new Set([]);
+ let wk=0;
+ for(let dt=new Date(2026,11,6);dt<=we;dt.setDate(dt.getDate()+7)){
+  const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,off=LEAVE.has(k);if(!off)wk++;
+  const ev=off?{kind:'告假',t:'本週精選告假一次',d:'這週沒空製作精選，下週見！'}:{kind:'週報',t:`TWN 本週精選 #${wk}`,d:'本週的T寶大小事'};
+  const x=D.find(z=>z.k===k);
+  if(x){x.ev.push(ev);if(!x.mem.includes('twice'))x.mem.push('twice')}
+  else D.push({k,mem:['twice'],ev:[ev],items:[],empty:off?'這週的精選請假中，當天的大小事還是可以到上面的行程看。':'追星金色記憶球儲存中'})}
+ D.sort((a,b)=>a.k<b.k?-1:1)}
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const by=Object.fromEntries(D.map(x=>[x.k,x]));
+const pad=n=>String(n).padStart(2,'0');
+const key=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const now=new Date(),todayK=key(now.getFullYear(),now.getMonth()+1,now.getDate());
+const months=[...new Set(D.map(x=>x.k.slice(0,7)))];
+const first=months[0],last=months[months.length-1];
+const grid=document.getElementById('grid'),mt=document.getElementById('mt'),det=document.getElementById('detail');
+const WD='日一二三四五六';
+let ym=months.includes(todayK.slice(0,7))?todayK.slice(0,7):first,sel=null;
+const addM=(s,n)=>{let[y,m]=s.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return `${y}-${pad(m)}`};
+function cal(){
+ const[y,m]=ym.split('-').map(Number);
+
+ mt.innerHTML=`${m} 月<small>${y}</small>`;
+ const start=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+ let h='';for(let i=0;i<start;i++)h+='<span class="cell blank"></span>';
+ for(let d=1;d<=n;d++){
+  const k=key(y,m,d),x=by[k];
+  const cls='cell'+(x?' has':'')+(k===todayK?' now':'');
+  if(x){
+   const bars=x.mem.map(line).join('');
+   h+=`<button class="${cls}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${m}月${d}日，${e(x.ev[0].t)}"><span class="num">${d}</span><span class="kind">${e(x.ev.map(v=>v.kind).join('・'))}</span><span class="bars">${bars}</span></button>`;
+  }else h+=`<span class="${cls}"><span class="num">${d}</span></span>`;
+ }
+ grid.innerHTML=h;
+ document.getElementById('prev').disabled=ym<=first;
+ document.getElementById('next').disabled=ym>=last;
+}
+function item(i){
+ const meta=i.t.map(e).join('・')+(i.sub?`　<span class="sub">${e(i.sub)}</span>`:'');
+ return `<li class="item"><div><p class="meta">${meta}</p><h4>${e(i.h)}</h4><div class="src">${i.s.map(([a,u])=>`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`).join('')}</div>${i.wait?`<span class="flag">${e(i.wait)}</span>`:''}</div></li>`;
+}
+function show(k){
+ const x=by[k];if(!x)return;
+ sel=k;ym=k.slice(0,7);cal();
+ const[y,m,d]=k.split('-').map(Number),wd=WD[new Date(y,m-1,d).getDay()];
+ document.getElementById('subnote').hidden=!x.items.some(i=>i.sub);
+ const who=x.mem.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
+ const evs=x.ev.map(v=>`<div class="ev"><span class="k">${e(v.kind)}</span><div><h3>${e(v.t)}</h3>${v.d?`<p>${e(v.d)}</p>`:''}${v.wait?`<span class="flag">${e(v.wait)}</span>`:''}</div></div>`).join('');
+ det.innerHTML=`<div class="dhead"><p class="dlabel">${y} 年・週${wd}</p><h2>${m} 月 ${d} 日</h2><div class="who">${who}</div></div>${evs}
+ <div class="sec"><h3>本日精選</h3><span>${x.items.length?x.items.length+' 則':''}</span></div>
+ ${x.items.length?`<ol class="items">${x.items.map(item).join('')}</ol>`:`<div class="empty">${e(x.empty||'')}</div>`}
+ ${x.skip?`<div class="sec"><h3>同場加映</h3><span></span></div><p class="skip">${e(x.skip).replace('{X}','<a href="https://x.com/saidanotes" target="_blank" rel="noopener">X</a>')}</p>`:''}`;
+}
+grid.addEventListener('click',ev=>{const b=ev.target.closest('button.cell');if(!b)return;show(b.dataset.k);try{history.replaceState(null,'','#d'+b.dataset.k.replace(/-/g,''))}catch(_){}});
+document.getElementById('prev').addEventListener('click',()=>{ym=addM(ym,-1);cal()});
+document.getElementById('next').addEventListener('click',()=>{ym=addM(ym,1);cal()});
+document.getElementById('today').addEventListener('click',()=>{ym=todayK.slice(0,7);if(ym<first)ym=first;if(ym>last)ym=last;cal()});
+const fromHash=()=>{const h=location.hash.slice(1);return /^d\d{8}$/.test(h)?`${h.slice(1,5)}-${h.slice(5,7)}-${h.slice(7,9)}`:null};
+addEventListener('hashchange',()=>{const k=fromHash();if(k)show(k)});
+const pick=fromHash()||(by[todayK]?todayK:[...D].reverse().find(x=>x.k<=todayK&&x.items.length)?.k||D[0].k);
+{const used=new Set(D.flatMap(x=>x.mem));document.getElementById('key').innerHTML=Object.keys(MN).filter(p=>used.has(p)).map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');}
+cal();show(pick);
+}
+</script>
+</body>
+</html>
