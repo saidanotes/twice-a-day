@@ -285,16 +285,16 @@ const AD=[
   const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,ev={kind:'紀念日',t:`${g.t} ${n} 天`,d:`從 ${g.y}/${g.m}/${g.d} 出道當天算第 1 天`},x=D.find(z=>z.k===k);
   if(x){x.ev.unshift(ev);if(!x.mem.includes(g.p))x.mem.unshift(g.p)}
   else D.push({k,mem:[g.p],ev:[ev],items:[],empty:'紀念日快樂！當天的官方貼文會補在這裡。'})}
- // 每個週日：TWN 本週精選（從 2026/12/6 #1 開始編號；告假的週不佔編號）
+ // 每個週日：SDN追星週記（從 2026/12/6 #1 開始編號；#1 當時叫「TWN 本週精選」，2026/12/13 #2 起改名；告假的週不佔編號）
  // 要告假的週日寫進 LEAVE，例：'2026-12-20'
  const LEAVE=new Set([]);
  let wk=0;
  for(let dt=new Date(2026,11,6);dt<=we;dt.setDate(dt.getDate()+7)){
   const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,off=LEAVE.has(k);if(!off)wk++;
-  const ev=off?{kind:'告假',t:'本週精選告假一次',d:'這週沒空製作精選，下週見！'}:{kind:'週報',t:`TWN 本週精選 #${wk}`,d:'本週的T寶大小事'};
+  const ev=off?{kind:'告假',t:'追星週記告假一次',d:'這週沒空寫週記，下週見！'}:{kind:'週報',t:wk===1?'TWN 本週精選 #1':`SDN追星週記 #${wk}`,d:wk===1?'本週的T寶大小事':'蘇打這週的追星小心得'};
   const x=D.find(z=>z.k===k);
   if(x){x.ev.push(ev);if(!x.mem.includes('twice'))x.mem.push('twice')}
-  else D.push({k,mem:['twice'],ev:[ev],items:[],empty:off?'這週的精選請假中，當天的大小事還是可以到上面的行程看。':'追星金色記憶球儲存中'})}
+  else D.push({k,mem:['twice'],ev:[ev],items:[],empty:off?'這週的週記請假中，當天的大小事還是可以到上面的行程看。':'追星金色記憶球儲存中'})}
  D.sort((a,b)=>a.k<b.k?-1:1)}
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=Object.fromEntries(D.map(x=>[x.k,x]));
