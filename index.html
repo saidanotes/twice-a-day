@@ -34,6 +34,7 @@
 --edge:light-dark(#8a82a0,transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4,p{margin:0}
@@ -105,7 +106,31 @@ i.lt{outline:1px solid var(--edge);outline-offset:-1px}
 .item h4{font-size:16px;line-height:1.6;margin-top:var(--s1)}
 .src .mute{color:var(--mute)}.src{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);font-size:14px;margin-top:var(--s1)}
 .skip{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line);color:var(--mute)}
+/* 遺珠們展開：當天沒進精選的其他消息（2026-12-15 蘇打要的：預設收起來） */
+details.more{margin-top:var(--s2);border-top:1px solid var(--line)}
+details.more summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:48px;display:flex;align-items:center;gap:var(--s1);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"＋";font-weight:600}
+details.more[open] summary::before{content:"－"}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{padding:var(--s2) 0;border-top:1px solid var(--line)}
+.mlist .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2)}
+.mlist .meta span{display:inline-flex;align-items:center;gap:var(--s1)}
+.mlist .meta i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.mlist p.h{margin-top:var(--s1);font-size:16px}
 .empty{margin-top:var(--s2);padding:var(--s3);border:1px dashed var(--line);border-radius:4px;color:var(--mute);font-size:14px}
+/* NEW：3 天內新加進來的日程（2026-12-15 加） */
+.cell.fresh{background:light-dark(#efe7fc,#2b2248)}
+.new{display:inline-block;font-size:14px;line-height:1.4;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 4px;letter-spacing:.04em}
+.num .new{margin-left:4px;font-size:12px;padding:0 3px;vertical-align:1px}
+.cell[aria-pressed=true] .new{color:var(--on-acc);border-color:var(--on-acc)}
+.ev h3 .new{margin-left:var(--s1);vertical-align:2px}
+.key .newk{display:inline-flex;align-items:center;gap:var(--s1)}
+.key .newk b{display:inline-block;width:24px;height:16px;border-radius:4px;background:light-dark(#efe7fc,#2b2248);outline:1px solid var(--line)}
+/* 頁首連結：意見回饋 */
+.links{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin-top:var(--s2);font-size:14px}
+.links a{display:inline-flex;align-items:center;min-height:48px}
+.fbbtn{border:1px solid var(--acc);border-radius:4px;padding:0 var(--s2);text-decoration:none;font-weight:600}
 footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:grid;gap:var(--s1)}
 </style>
 </head>
@@ -117,6 +142,7 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
   <p class="eyebrow">SDN 追星手帳</p>
   <h1>TWICE A DAY</h1>
   <p class="lede">點月曆上寫了字的日子，會列出當天的行程，和精選過的花絮、訪談、中字。</p>
+  <div class="links fb-wrap" hidden><a class="fbbtn fb" href="#" target="_blank" rel="noopener">意見回饋</a></div>
  </header>
  <div class="layout">
   <section class="calw" aria-label="月曆">
@@ -133,11 +159,12 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
   <section class="day" id="detail" aria-live="polite"></section>
  </div>
  <footer>
-  <p>行事曆每日更新</p>
+  <p>行事曆每日更新<span class="fb-wrap" hidden>・<a class="fb" href="#" target="_blank" rel="noopener">意見回饋</a></span></p>
   <p><a href="https://www.threads.com/@saidanotes" target="_blank" rel="noopener">@saidanotes</a> 製作</p>
   <p id="subnote" hidden>中字由 @saidanotes 製作。</p>
  </footer>
 </div>
+<!-- 同場加映「展開當天其他 N 則消息」要用 news.js（tools/news_build.py 產生）；目前 SHOW_MORE=false 沒開，不載入 -->
 <script>
 {
 const MN={twice:'TWICE',misamo:'MISAMO',nayeon:'娜璉',jeongyeon:'定延',momo:'MOMO',sana:'SANA',jihyo:'志效',mina:'MINA',dahyun:'多賢',chaeyoung:'彩瑛',tzuyu:'子瑜'};
@@ -147,6 +174,11 @@ const LIGHT=new Set(['#FFFFFF','#FCC89B','#FFC56E','#C5D97A']);
 const line=p=>{const c=MC[p]||['#888888'],n=c.length;
  const bg=n===1?c[0]:'linear-gradient(90deg,'+c.map((v,i)=>`${v} ${(i*100/n).toFixed(2)}% ${((i+1)*100/n).toFixed(2)}%`).join(',')+')';
  return `<i class="${c.some(v=>LIGHT.has(v))?'lt':''}" style="background:${bg}"></i>`};
+// 意見回饋表單網址：蘇打建好 Google 表單後填進來
+const FEEDBACK_URL='';
+if(FEEDBACK_URL){document.querySelectorAll('.fb').forEach(a=>a.href=FEEDBACK_URL);document.querySelectorAll('.fb-wrap').forEach(w=>w.hidden=false)}
+// 資料格式：每天 {k:日期, mem:成員, ev:[行程], items:[精選]}
+// 行程的 a:'YYYY-MM-DD'＝哪天加進行事曆（2026-12-15 起新加的日程都要寫）；加進來當天起 3 天內（a、a+1、a+2）月曆格換底色＋NEW
 const D=[
 {k:'2026-12-01',mem:['jihyo','nayeon','sana'],ev:[{kind:'行程',t:'志效 JYP bubble 個人聊天關閉',d:'改用 EMITHAUS 的 bubble with STARS 個人泡泡，官方公告訂閱天數怎麼保留'},{kind:'發行',t:'娜璉〈BABY ANGEL〉編舞影片',d:''},{kind:'品牌',t:'SANA 成為巴西拖鞋品牌 Havaianas 全球大使',d:''},{kind:'節目',t:'SANA 主持 MUSIC BANK GLOBAL FESTIVAL 日本場預告',d:'擔任 12/12 首日主持'}],
  items:[
@@ -253,22 +285,34 @@ const D=[
   {t:['消息'],h:'TWICE 入圍 Hanteo Music Awards 2026 人氣賞，第 1 輪投票 12/18～12/30、決選 12/31～1/14（韓國時間）',s:[['Hanteo Music Awards X','https://x.com/Hanteo_HMAs/status/2132373196150276418']]},
   {t:['官方'],h:'DAM 卡拉 OK 推出《THIS IS FOR》世界巡演 3 首本人演唱的 LIVE 卡拉 OK：〈THIS IS FOR〉〈ENEMY〉〈ONE SPARK〉',s:[['DAM 官方 X','https://x.com/DAMch_Official/status/2132310174782361658']]}
  ],skip:'遺珠們：娜璉和 MOMO 的〈BABY ANGEL〉挑戰、MINA 和 TWS 申惟的〈Call My Name〉挑戰、子瑜在金裕貞 AAA Reaction Cam 裡的片段、OWNDAYS 台灣和新加坡的子瑜新照片與影片、定延 × Mandarina Duck、《新兵 The Movie》見面場次開放訂票等約 7 則。'},
-{k:'2026-12-17',mem:['tzuyu'],ev:[{kind:'節目',t:'子瑜上 W Korea〈Johnny 的小鬼當家〉第 3 集',d:'NCT JOHNNY 的聖誕企劃'}],
+{k:'2026-12-15',mem:['misamo','dahyun','sana','jeongyeon','tzuyu','momo'],ev:[{kind:'訪談',t:'定延 Cine21 專訪公開',d:'Cine21 第 1586 期；第一次以演員身分接受電影雜誌專訪，談《新兵 The Movie》'}],
+ items:[
+  {t:['公告'],h:'MISAMO 確定 3/13（六）出席高雄夢時代「2027 時代櫻花季」DAY2；12/23 聯名卡優先購票、12/24 全面開賣',s:[['APlanet X','https://x.com/APlanetent/status/2132644701450936403']]},
+  {t:['花絮'],h:'多賢和 ITZY 彩領拍〈LOVESICK〉挑戰的幕後',s:[['cr @godmitzu','https://x.com/godmitzu/status/2132828422715961356']]},
+  {t:['品牌'],h:'Ralph Lauren 第 2 年節日活動：SANA 出席聖誕樹點燈儀式',s:[['WWDJAPAN','https://www.wwdjapan.com/articles/2569944']]},
+  {t:['照片'],h:'COVERNAT 冬季新照片〈SANA in the WINTER SUN〉',s:[['COVERNAT X','https://x.com/covernatmag/status/2132690611228844247']]},
+  {t:['訪談'],sub:'saidanotes 中字',h:'定延第一次以演員身分接受電影雜誌專訪：從舞台走到大銀幕（附問候影片中字）',s:[['Cine21','https://cine21.com/news/view/?mag_id=111477'],['Cine21 X（問候影片）','https://x.com/cine21_editor/status/2132747490973622497'],['SDN中字 X','https://x.com/saidaholic0801/status/2132847514600772017']]},
+  {t:['消息'],h:'子瑜 2027/1/16 到泰國曼谷參加「OWNDAYS meets TZUYU」，買 TZUYU\'s Pick 鏡框抽 15 名粉絲',s:[['OWNDAYS Thailand X','https://x.com/OWNDAYSTH/status/2132697580387684858']]},
+  {t:['官方'],h:'MOMO〈Yes, I am MOMO.〉ASMR 訪談',s:[['TWICE YouTube','https://youtu.be/eTAsw863bwE']]}
+ ],skip:'遺珠們：SANA 的 d\'Alba 新照片、AAA 現場多賢和子瑜的 JYP 家族合照等約 2 則。'},
+{k:'2026-12-17',mem:['tzuyu'],ev:[{kind:'節目',t:'子瑜上 W Korea〈Johnny 的小鬼當家〉第 3 集',d:'NCT JOHNNY 的聖誕企劃',a:'2026-12-14'}],
  items:[{t:['預告'],h:'W Korea〈Johnny 的小鬼當家〉第 3 集預告：子瑜登場',s:[['W Korea YouTube','https://youtu.be/NXrXR6xkz1k']]}]},
-{k:'2026-12-18',mem:['twice'],ev:[{kind:'投票',t:'Hanteo Music Awards 2026 人氣賞第 1 輪投票開始',d:'第 1 輪 12/18～12/30，決選 12/31～2027/1/14（韓國時間）'}],
+{k:'2026-12-18',mem:['twice'],ev:[{kind:'投票',t:'Hanteo Music Awards 2026 人氣賞第 1 輪投票開始',d:'第 1 輪 12/18～12/30，決選 12/31～2027/1/14（韓國時間）',a:'2026-12-14'}],
  items:[{t:['公告'],h:'Hanteo Music Awards 2026 入圍名單：TWICE 入圍人氣賞',s:[['Hanteo Music Awards X','https://x.com/Hanteo_HMAs/status/2132373196150276418']]}]},
 {k:'2026-12-21',mem:['twice'],ev:[{kind:'快閃店',t:'JYP FLAGSHIP TOKYO「2027 日本年曆（CHAT 24/7）」快閃店',d:'12/21～2027/1/17，需抽選預約'}],
  items:[{t:['公告'],h:'快閃店公告與抽選預約',s:[['TWICE JAPAN 官方 X','https://x.com/JYPETWICE_JAPAN/status/2129772900182073586']]}]},
-{k:'2026-12-24',mem:['nayeon'],ev:[{kind:'演出',t:'娜璉出演 2026 SBS 歌謠大戰',d:'第一天（12/24）；一山 KINTEX'}],
+{k:'2026-12-23',mem:['misamo'],ev:[{kind:'活動',t:'2027 時代櫻花季聯名卡優先購票',d:'uniopen 聯名卡優先購票；MISAMO 3/13 出席',a:'2026-12-15'}],
+ items:[{t:['公告'],h:'2027 時代櫻花季售票日期公告',s:[['APlanet X','https://x.com/APlanetent/status/2132644701450936403']]}]},
+{k:'2026-12-24',mem:['nayeon','misamo'],ev:[{kind:'演出',t:'娜璉出演 2026 SBS 歌謠大戰',d:'第一天（12/24）；一山 KINTEX'},{kind:'活動',t:'2027 時代櫻花季全面開賣',d:'MISAMO 3/13 出席；售票網站還沒公開',a:'2026-12-15'}],
  items:[{t:['消息'],h:'2026 SBS 歌謠大戰 30 週年最終陣容：娜璉排在 12/24 第一天',s:[['BNT News','https://www.bntnews.co.kr/article/view/bnt202612100266']]}]},
 {k:'2026-12-26',mem:['nayeon'],ev:[{kind:'頒獎典禮',t:'娜璉主持 2026 KBS 演藝大賞',d:'晚上 9:20，KBS 2TV 直播；和申東燁、成始璄一起主持，娜璉第一次主持頒獎典禮'}],
  items:[{t:['消息'],h:'2026 KBS 演藝大賞主持人確定：申東燁、成始璄、娜璉',s:[['Star Daily News','https://www.stardailynews.co.kr/news/articleView.html?idxno=603015']]},{t:['預告'],h:'KBS 演藝大賞 40 週年預告，娜璉擔任 MC（12/14 公開）',s:[['KBS X','https://x.com/MyloveKBS/status/2132285352102760691']]}]},
-{k:'2026-12-29',mem:['misamo'],ev:[{kind:'播出',t:'Hulu 日本獨家播出 2026 MUSIC BANK GLOBAL FESTIVAL in JAPAN',d:'12/29～12/30；MISAMO 有出演；Hulu 月費會員都能看，有回放'}],
+{k:'2026-12-29',mem:['misamo'],ev:[{kind:'播出',t:'Hulu 日本獨家播出 2026 MUSIC BANK GLOBAL FESTIVAL in JAPAN',d:'12/29～12/30；MISAMO 有出演；Hulu 月費會員都能看，有回放',a:'2026-12-14'}],
  items:[{t:['公告'],h:'Hulu 日本播出公告',s:[['Hulu Japan X','https://x.com/hulu_japan/status/2132411523889082590']]}]},
 {k:'2026-12-30',mem:['jeongyeon'],ev:[{kind:'電影',t:'定延參演電影《新兵 The Movie》上映',d:'韓國上映；定延飾演護理軍官「柳定延」，第一次演電影'}],
  items:[{t:['消息'],h:'《新兵 The Movie：軍醫院裡有鬼》確定 12/30 上映',s:[['日刊體育','https://isplus.com/article/view/isp202610290013']]}]},
-{k:'2027-01-16',mem:['jihyo'],ev:[{kind:'頒獎典禮',t:'志效主持 D Awards 2027（仁川）',d:'仁川南洞體育館；志效擔任主持，也是演出陣容。原定 1/15～1/16 在法國巴黎舉行，12/8 改到仁川'}],
- items:[{t:['消息'],h:'D Awards 2027 從巴黎改到仁川舉行',s:[['Korea JoongAng Daily','https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763']]},{t:['消息'],h:'志效確定擔任 D Awards 第一位主持人和表演者',s:[['Star News','https://www.starnewskorea.com/en/music/2026/10/01/2026100117363852163']]}]},
+{k:'2027-01-16',mem:['jihyo','tzuyu'],ev:[{kind:'頒獎典禮',t:'志效主持 D Awards 2027（仁川）',d:'仁川南洞體育館；志效擔任主持，也是演出陣容。原定 1/15～1/16 在法國巴黎舉行，12/8 改到仁川'},{kind:'活動',t:'子瑜出席「OWNDAYS meets TZUYU」（泰國曼谷）',d:'曼谷 centralwOrld 1 樓 Eden Zone；買 TZUYU\'s Pick 鏡框（11/16～1/7）抽 15 名粉絲參加',a:'2026-12-15'}],
+ items:[{t:['公告'],h:'OWNDAYS Thailand 公布 OWNDAYS meets TZUYU 抽選辦法',s:[['OWNDAYS Thailand X','https://x.com/OWNDAYSTH/status/2132697580387684858']]},{t:['消息'],h:'D Awards 2027 從巴黎改到仁川舉行',s:[['Korea JoongAng Daily','https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763']]},{t:['消息'],h:'志效確定擔任 D Awards 第一位主持人和表演者',s:[['Star News','https://www.starnewskorea.com/en/music/2026/10/01/2026100117363852163']]}]},
 {k:'2027-01-23',mem:['nayeon'],ev:[{kind:'見面會',t:'娜璉《NA-sty》發售紀念 Meet & Greet（日本）',d:'在日本官方商店買單曲抽選參加：寫名字的簽名會 50 人、簽名會 50 人、雙人合照 30 人、送行會 200 人。地點和時間只通知中選者（1/12 公布中選）'}],
  items:[{t:['公告'],h:'《NA-sty》日本預購開始，加碼抽 1/23 Meet & Greet（購買截止 12/20、序號登錄截止 12/25）',s:[['TWICE JAPAN 官網','https://www.twicejapan.com/news/detail/2059']]}]},
 {k:'2027-02-03',mem:['twice'],ev:[{kind:'電影',t:'演唱會電影《TWICE: THIS IS FOR… YOU!》台灣上映',d:'台灣由環球影片發行，比全球 2/5 早兩天；《THIS IS FOR》世界巡演的舞台，加上幕後花絮和全新團體訪談',wait:'影城、票價和特典還沒公布'}],
@@ -277,8 +321,8 @@ const D=[
  items:[{t:['官方'],h:'TWICE 演唱會電影 2027/2/5 起全球上映，包含 IMAX',s:[['TWICE 官方 X','https://x.com/JYPETWICE/status/2119595843502366904'],['IMAX','https://www.imax.com/movie/twice-this-is-for-you']]}]},
 {k:'2027-02-26',mem:['jihyo'],ev:[{kind:'演出',t:'志效登智利 Viña del Mar 國際歌曲節',d:'智利 Viña del Mar（音樂節 2/22～2/27）；第一位正式受邀的 K-pop solo 歌手，預計唱〈Killin’ Me Good〉〈Room〉。日期是智利當地時間：智利比台灣慢 11 小時，當地 2/26 晚上的演出，台灣大約是 2/27 上午'}],
  items:[{t:['消息'],h:'志效將登 Viña del Mar 音樂節，成首位受邀的 K-pop solo 歌手（EMITHAUS 11/28 公布）',s:[['The Korea Times','https://www.koreatimes.co.kr/entertainment/20261128/twices-jihyo-to-perform-at-major-latin-american-music-festival']]}]},
-{k:'2027-03-13',mem:['misamo'],ev:[{kind:'演出',t:'MISAMO 出席高雄「2027 時代櫻花季」',d:'高雄夢時代 正對面廣場（活動 3/12～3/14）'}],
- items:[{t:['公告'],h:'7-ELEVEN 台灣 Threads：「MSM部門會議通知🔔 3/13 高雄夢時代不見不散」',s:[['7-ELEVEN 台灣 Threads','https://www.threads.com/@7eleventw/post/DgzW6GViuFa']]}]}
+{k:'2027-03-13',mem:['misamo'],ev:[{kind:'演出',t:'MISAMO 出席高雄「2027 時代櫻花季」',d:'高雄夢時代 時代大道（活動 3/12～3/14）；12/23 uniopen 聯名卡優先購票、12/24 全面開賣'}],
+ items:[{t:['公告'],h:'主辦 APlanet 公告：MISAMO 確定 3/13（六）DAY2 出席',s:[['APlanet X','https://x.com/APlanetent/status/2132644701450936403']]},{t:['公告'],h:'7-ELEVEN 台灣 Threads：「MSM部門會議通知🔔 3/13 高雄夢時代不見不散」',s:[['7-ELEVEN 台灣 Threads','https://www.threads.com/@7eleventw/post/DgzW6GViuFa']]}]}
 ];
 // 成員生日（每年自動出現在行事曆）
 const BD={nayeon:'09-22',jeongyeon:'11-01',momo:'11-09',sana:'12-29',jihyo:'02-01',mina:'03-24',dahyun:'05-28',chaeyoung:'04-23',tzuyu:'06-14'};
@@ -321,6 +365,9 @@ const by=Object.fromEntries(D.map(x=>[x.k,x]));
 const pad=n=>String(n).padStart(2,'0');
 const key=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
 const now=new Date(),todayK=key(now.getFullYear(),now.getMonth()+1,now.getDate());
+// NEW：加進來當天算第 1 天，3 天內都亮（例：12/14 加 → 12/14～12/16 亮）
+const isNew=a=>{if(!a)return false;const[y,m,d]=a.split('-').map(Number),[ty,tm,td]=todayK.split('-').map(Number);const n=Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(y,m-1,d))/864e5);return n>=0&&n<=2};
+const fresh=x=>x.ev.some(v=>isNew(v.a));
 const months=[...new Set(D.map(x=>x.k.slice(0,7)))];
 const first=months[0],last=months[months.length-1];
 const grid=document.getElementById('grid'),mt=document.getElementById('mt'),det=document.getElementById('detail');
@@ -335,10 +382,10 @@ function cal(){
  let h='';for(let i=0;i<start;i++)h+='<span class="cell blank"></span>';
  for(let d=1;d<=n;d++){
   const k=key(y,m,d),x=by[k];
-  const cls='cell'+(x?' has':'')+(k===todayK?' now':'');
+  const cls='cell'+(x?' has':'')+(k===todayK?' now':'')+(x&&fresh(x)?' fresh':'');
   if(x){
    const bars=x.mem.map(line).join('');
-   h+=`<button class="${cls}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${m}月${d}日，${e(x.ev[0].t)}"><span class="num">${d}</span><span class="kind">${e(x.ev.map(v=>v.kind).join('・'))}</span><span class="bars">${bars}</span></button>`;
+   h+=`<button class="${cls}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${m}月${d}日，${e((x.ev.find(v=>isNew(v.a))||x.ev[0]).t)}${fresh(x)?'（新加入）':''}"><span class="num">${d}${fresh(x)?'<span class="new">NEW</span>':''}</span><span class="kind">${e(x.ev.map(v=>v.kind).join('・'))}</span><span class="bars">${bars}</span></button>`;
   }else h+=`<span class="${cls}"><span class="num">${d}</span></span>`;
  }
  grid.innerHTML=h;
@@ -349,17 +396,27 @@ function item(i){
  const meta=i.t.map(e).join('・')+(i.sub?`　<span class="sub">${e(i.sub)}</span>`:'');
  return `<li class="item"><div><p class="meta">${meta}</p><h4>${e(i.h)}</h4><div class="src">${i.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div>${i.wait?`<span class="flag">${e(i.wait)}</span>`:''}</div></li>`;
 }
+// 遺珠們：當天收集到、但沒進精選的消息（news.js；連結已在精選裡的不重複列）
+// 2026-12-15 蘇打：文字還要再改，先關掉；要開時把 SHOW_MORE 改成 true、在主程式前加回載入 news.js 的 script 標籤，網站也要一起上傳 news.js
+const SHOW_MORE=false;
+const NEWS=SHOW_MORE?(window.NEWS||[]):[];
+function mitem(n){
+ const who=n.m.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
+ return `<li><p class="meta">${n.t?`<span>${e(n.t)}</span>`:''}<span>${e(n.y)}</span>${who}</p><p class="h">${e(n.h)}</p><div class="src">${n.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div></li>`;
+}
 function show(k){
  const x=by[k];if(!x)return;
+ const inItems=new Set(x.items.flatMap(i=>i.s.map(s=>s[1].split('?')[0].replace(/\/$/,''))).filter(Boolean));
+ const more=NEWS.filter(n=>n.d===k&&!n.p&&!n.s.some(s=>s[1]&&inItems.has(s[1].split('?')[0].replace(/\/$/,''))));
  sel=k;ym=k.slice(0,7);cal();
  const[y,m,d]=k.split('-').map(Number),wd=WD[new Date(y,m-1,d).getDay()];
  document.getElementById('subnote').hidden=!x.items.some(i=>i.sub);
  const who=x.mem.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
- const evs=x.ev.map(v=>`<div class="ev"><span class="k">${e(v.kind)}</span><div><h3>${e(v.t)}</h3>${v.d?`<p>${e(v.d)}</p>`:''}${v.wait?`<span class="flag">${e(v.wait)}</span>`:''}</div></div>`).join('');
+ const evs=x.ev.map(v=>`<div class="ev"><span class="k">${e(v.kind)}</span><div><h3>${e(v.t)}${isNew(v.a)?'<span class="new">NEW</span>':''}</h3>${v.d?`<p>${e(v.d)}</p>`:''}${v.wait?`<span class="flag">${e(v.wait)}</span>`:''}</div></div>`).join('');
  det.innerHTML=`<div class="dhead"><p class="dlabel">${y} 年・週${wd}</p><h2>${m} 月 ${d} 日</h2><div class="who">${who}</div></div>${evs}
  <div class="sec"><h3>本日精選</h3><span>${x.items.length?x.items.length+' 則':''}</span></div>
  ${x.items.length?`<ol class="items">${x.items.map(item).join('')}</ol>`:`<div class="empty">${e(x.empty||'')}</div>`}
- ${x.skip?`<div class="sec"><h3>同場加映</h3><span></span></div><p class="skip">${e(x.skip).replace('{X}','<a href="https://x.com/saidanotes" target="_blank" rel="noopener">X</a>')}</p>`:''}`;
+ ${x.skip||more.length?`<div class="sec"><h3>同場加映</h3><span></span></div>${x.skip?`<p class="skip">${e(x.skip).replace('{X}','<a href="https://x.com/saidanotes" target="_blank" rel="noopener">X</a>')}</p>`:''}${more.length?`<details class="more"><summary>展開當天其他 ${more.length} 則消息</summary><ul class="mlist">${more.map(mitem).join('')}</ul></details>`:''}`:''}`;
 }
 grid.addEventListener('click',ev=>{const b=ev.target.closest('button.cell');if(!b)return;show(b.dataset.k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'});try{history.replaceState(null,'','#d'+b.dataset.k.replace(/-/g,''))}catch(_){}});
 document.getElementById('prev').addEventListener('click',()=>{ym=addM(ym,-1);cal()});
@@ -369,7 +426,7 @@ document.getElementById('today').addEventListener('click',()=>{const k=todayPick
 const fromHash=()=>{const h=location.hash.slice(1);return /^d\d{8}$/.test(h)?`${h.slice(1,5)}-${h.slice(5,7)}-${h.slice(7,9)}`:null};
 addEventListener('hashchange',()=>{const k=fromHash();if(k)show(k)});
 const pick=fromHash()||todayPick();
-{const used=new Set(D.flatMap(x=>x.mem));document.getElementById('key').innerHTML=Object.keys(MN).filter(p=>used.has(p)).map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');}
+{const used=new Set(D.flatMap(x=>x.mem));document.getElementById('key').innerHTML=Object.keys(MN).filter(p=>used.has(p)).map(p=>`<span>${line(p)}${MN[p]}</span>`).join('')+(D.some(fresh)?'<span class="newk"><b></b>NEW＝3 天內新加入的日程</span>':'');}
 cal();show(pick);
 }
 </script>
