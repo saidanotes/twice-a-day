@@ -35,6 +35,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.preview{margin:0 0 var(--s2);padding:4px 10px;border-radius:6px;background:light-dark(#fff4d6,#3a3016);color:light-dark(#7a5a00,#f3d58a);font-size:13px;display:inline-block}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4,p{margin:0}
@@ -164,7 +165,15 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
   <p id="subnote" hidden>中字由 @saidanotes 製作。</p>
  </footer>
 </div>
-<!-- 同場加映「展開當天其他 N 則消息」要用 news.js（tools/news_build.py 產生）；目前 SHOW_MORE=false 沒開，不載入 -->
+<script>
+// 新功能開關（2026-12-15 蘇打定的規則）：新功能、新頁面在蘇打說「測試完畢」以前，線上維持舊版＋每天的新資料
+// 'test'＝只在本機（直接開檔或 localhost）看得到，線上看不到；'on'＝線上也開
+// more＝同場加映「展開當天其他 N 則消息」（要用 news.js，tools/news_build.py 產生）
+window.FEATURES={more:'test'};
+window.LOCAL=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
+window.ON=f=>FEATURES[f]==='on'||(FEATURES[f]==='test'&&LOCAL);
+if(ON('more'))document.write('<script src="news.js"><\/script>');
+</script>
 <script>
 {
 const MN={twice:'TWICE',misamo:'MISAMO',nayeon:'娜璉',jeongyeon:'定延',momo:'MOMO',sana:'SANA',jihyo:'志效',mina:'MINA',dahyun:'多賢',chaeyoung:'彩瑛',tzuyu:'子瑜'};
@@ -295,12 +304,19 @@ const D=[
   {t:['消息'],h:'子瑜 2027/1/16 到泰國曼谷參加「OWNDAYS meets TZUYU」，買 TZUYU\'s Pick 鏡框抽 15 名粉絲',s:[['OWNDAYS Thailand X','https://x.com/OWNDAYSTH/status/2132697580387684858']]},
   {t:['官方'],h:'MOMO〈Yes, I am MOMO.〉ASMR 訪談',s:[['TWICE YouTube','https://youtu.be/eTAsw863bwE']]}
  ],skip:'遺珠們：SANA 的 d\'Alba 新照片、AAA 現場多賢和子瑜的 JYP 家族合照等約 2 則。'},
+{k:'2026-12-16',mem:['twice','dahyun','tzuyu','misamo','jeongyeon'],ev:[{kind:'公告',t:'官方公布：TWICE 電影《THIS IS FOR… YOU》1/5 開賣、2/5 全球上映',d:'全球戲院上映，含 IMAX；台灣 2/3 先上映'}],
+ items:[
+  {t:['官方'],h:'TWICE 電影《THIS IS FOR… YOU》預告：2027/1/5 開賣，2/5 起全球戲院（含 IMAX）上映',s:[['TWICE X','https://x.com/JYPETWICE/status/2133200483451867138'],['TWICE IG','https://www.instagram.com/reel/DhAxM6DB0AT/']]},
+  {t:['花絮'],h:'AAA 2026 後台問答「最喜歡的演員／歌手」：投給多賢和子瑜的藝人們（多賢本人、ITZY、Hearts2Hearts、KISS OF LIFE 等）',s:[['cr @godmitzu','https://x.com/godmitzu/status/2133186532794122609']]},
+  {t:['影片'],h:'MISAMO 坐 F1 Pirelli Hot Laps 賽車時一路尖叫',s:[['cr @godmitzu','https://x.com/godmitzu/status/2132858638507131079']]},
+  {t:['公告'],h:'電影《新兵 The Movie》12/21 上映前 Showcase，定延出席（Studio Genie YouTube、Naver Chzzk 直播）',s:[['Studio Genie X','https://x.com/ktstudiogenie/status/2133019280446984689']]}
+ ]},
 {k:'2026-12-17',mem:['tzuyu'],ev:[{kind:'節目',t:'子瑜上 W Korea〈Johnny 的小鬼當家〉第 3 集',d:'NCT JOHNNY 的聖誕企劃',a:'2026-12-14'}],
  items:[{t:['預告'],h:'W Korea〈Johnny 的小鬼當家〉第 3 集預告：子瑜登場',s:[['W Korea YouTube','https://youtu.be/NXrXR6xkz1k']]}]},
 {k:'2026-12-18',mem:['twice'],ev:[{kind:'投票',t:'Hanteo Music Awards 2026 人氣賞第 1 輪投票開始',d:'第 1 輪 12/18～12/30，決選 12/31～2027/1/14（韓國時間）',a:'2026-12-14'}],
  items:[{t:['公告'],h:'Hanteo Music Awards 2026 入圍名單：TWICE 入圍人氣賞',s:[['Hanteo Music Awards X','https://x.com/Hanteo_HMAs/status/2132373196150276418']]}]},
-{k:'2026-12-21',mem:['twice'],ev:[{kind:'快閃店',t:'JYP FLAGSHIP TOKYO「2027 日本年曆（CHAT 24/7）」快閃店',d:'12/21～2027/1/17，需抽選預約'}],
- items:[{t:['公告'],h:'快閃店公告與抽選預約',s:[['TWICE JAPAN 官方 X','https://x.com/JYPETWICE_JAPAN/status/2129772900182073586']]}]},
+{k:'2026-12-21',mem:['twice','jeongyeon'],ev:[{kind:'快閃店',t:'JYP FLAGSHIP TOKYO「2027 日本年曆（CHAT 24/7）」快閃店',d:'12/21～2027/1/17，需抽選預約'},{kind:'活動',t:'定延出席電影《新兵 The Movie》Showcase',d:'韓國晚上 6:40（台灣下午 5:40），CGV 龍山 I\'Park Mall 7 樓；不用報名，當天現場看。Studio Genie YouTube 和 Naver Chzzk 直播',a:'2026-12-16'}],
+ items:[{t:['公告'],h:'快閃店公告與抽選預約',s:[['TWICE JAPAN 官方 X','https://x.com/JYPETWICE_JAPAN/status/2129772900182073586']]},{t:['公告'],h:'《新兵 The Movie》Showcase 公告（出席名單有定延）',s:[['Studio Genie X','https://x.com/ktstudiogenie/status/2133019280446984689']]}]},
 {k:'2026-12-23',mem:['misamo'],ev:[{kind:'活動',t:'2027 時代櫻花季聯名卡優先購票',d:'uniopen 聯名卡優先購票；MISAMO 3/13 出席',a:'2026-12-15'}],
  items:[{t:['公告'],h:'2027 時代櫻花季售票日期公告',s:[['APlanet X','https://x.com/APlanetent/status/2132644701450936403']]}]},
 {k:'2026-12-24',mem:['nayeon','misamo'],ev:[{kind:'演出',t:'娜璉出演 2026 SBS 歌謠大戰',d:'第一天（12/24）；一山 KINTEX'},{kind:'活動',t:'2027 時代櫻花季全面開賣',d:'MISAMO 3/13 出席；售票網站還沒公開',a:'2026-12-15'}],
@@ -311,6 +327,8 @@ const D=[
  items:[{t:['公告'],h:'Hulu 日本播出公告',s:[['Hulu Japan X','https://x.com/hulu_japan/status/2132411523889082590']]}]},
 {k:'2026-12-30',mem:['jeongyeon'],ev:[{kind:'電影',t:'定延參演電影《新兵 The Movie》上映',d:'韓國上映；定延飾演護理軍官「柳定延」，第一次演電影'}],
  items:[{t:['消息'],h:'《新兵 The Movie：軍醫院裡有鬼》確定 12/30 上映',s:[['日刊體育','https://isplus.com/article/view/isp202610290013']]}]},
+{k:'2027-01-05',mem:['twice'],ev:[{kind:'電影',t:'TWICE 電影《THIS IS FOR… YOU》開賣',d:'全球 2/5 起上映（含 IMAX），台灣 2/3 先上映；各地影城開賣時間以當地公告為準',a:'2026-12-16'}],
+ items:[{t:['官方'],h:'官方公布開賣日和上映日（預告影片）',s:[['TWICE X','https://x.com/JYPETWICE/status/2133200483451867138']]}]},
 {k:'2027-01-16',mem:['jihyo','tzuyu'],ev:[{kind:'頒獎典禮',t:'志效主持 D Awards 2027（仁川）',d:'仁川南洞體育館；志效擔任主持，也是演出陣容。原定 1/15～1/16 在法國巴黎舉行，12/8 改到仁川'},{kind:'活動',t:'子瑜出席「OWNDAYS meets TZUYU」（泰國曼谷）',d:'曼谷 centralwOrld 1 樓 Eden Zone；買 TZUYU\'s Pick 鏡框（11/16～1/7）抽 15 名粉絲參加',a:'2026-12-15'}],
  items:[{t:['公告'],h:'OWNDAYS Thailand 公布 OWNDAYS meets TZUYU 抽選辦法',s:[['OWNDAYS Thailand X','https://x.com/OWNDAYSTH/status/2132697580387684858']]},{t:['消息'],h:'D Awards 2027 從巴黎改到仁川舉行',s:[['Korea JoongAng Daily','https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763']]},{t:['消息'],h:'志效確定擔任 D Awards 第一位主持人和表演者',s:[['Star News','https://www.starnewskorea.com/en/music/2026/10/01/2026100117363852163']]}]},
 {k:'2027-01-23',mem:['nayeon'],ev:[{kind:'見面會',t:'娜璉《NA-sty》發售紀念 Meet & Greet（日本）',d:'在日本官方商店買單曲抽選參加：寫名字的簽名會 50 人、簽名會 50 人、雙人合照 30 人、送行會 200 人。地點和時間只通知中選者（1/12 公布中選）'}],
@@ -397,9 +415,10 @@ function item(i){
  return `<li class="item"><div><p class="meta">${meta}</p><h4>${e(i.h)}</h4><div class="src">${i.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div>${i.wait?`<span class="flag">${e(i.wait)}</span>`:''}</div></li>`;
 }
 // 遺珠們：當天收集到、但沒進精選的消息（news.js；連結已在精選裡的不重複列）
-// 2026-12-15 蘇打：文字還要再改，先關掉；要開時把 SHOW_MORE 改成 true、在主程式前加回載入 news.js 的 script 標籤，網站也要一起上傳 news.js
-const SHOW_MORE=false;
-const NEWS=SHOW_MORE?(window.NEWS||[]):[];
+// 開關在最上面的 FEATURES.more（目前 'test'：本機看得到、線上看不到）
+const NEWS=ON('more')?(window.NEWS||[]):[];
+// 本機預覽有測試中功能時，頁首加一條小提醒（線上不會出現）
+if(LOCAL&&Object.values(FEATURES).includes('test')){const b=document.createElement('p');b.className='preview';b.textContent='本機預覽：含測試中的功能（線上看不到）';document.querySelector('header').prepend(b)}
 function mitem(n){
  const who=n.m.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
  return `<li><p class="meta">${n.t?`<span>${e(n.t)}</span>`:''}<span>${e(n.y)}</span>${who}</p><p class="h">${e(n.h)}</p><div class="src">${n.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div></li>`;
