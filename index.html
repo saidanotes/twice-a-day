@@ -417,6 +417,8 @@ const AD=[
   const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,off=LEAVE.has(k);if(!off)wk++;
   const ev=off?{kind:'告假',t:'追星週記告假一次',d:'這週沒空寫週記，下週見！'}:{kind:'週報',t:wk===1?'TWN 本週精選 #1':`SDN追星週記 #${wk}`,d:wk===1?'本週的T寶大小事':'蘇打這週的追星小心得'};
   const x=D.find(z=>z.k===k);
+  // 2026-12-21 蘇打決定：週記還沒發（當天 items 沒有「追星週記／本週精選」那則）就先不顯示；編號照算
+  if(!off&&!(x&&x.items.some(i=>i.t.includes('追星週記')||i.t.includes('本週精選'))))continue;
   if(x){x.ev.push(ev);if(!x.mem.includes('twice'))x.mem.push('twice')}
   else D.push({k,mem:['twice'],ev:[ev],items:[],empty:off?'這週的週記請假中，當天的大小事還是可以到上面的行程看。':'追星金色記憶球儲存中'})}
  D.sort((a,b)=>a.k<b.k?-1:1)}
