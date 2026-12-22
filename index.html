@@ -359,7 +359,7 @@ const D=[
  items:[
   {t:['雜誌'],h:'SANA × Alo《W Korea》冬季畫報完整公開',s:[['W Korea 官網','https://www.wkorea.com/2026/12/22/%ED%99%9C%EA%B8%B0%EC%99%80-%EC%97%AC%EC%9C%A0%EB%A5%BC-%EC%98%A4%EA%B0%80%EB%8A%94-%EC%82%AC%EB%82%98%EC%9D%98-%EA%B2%A8%EC%9A%B8/'],['W Korea IG','https://www.instagram.com/p/DhP5OusGMOI/']]},
   {t:['官方'],h:'MISAMO 公開 MOMO 新照片，文字只寫「Me」',s:[['TWICE JAPAN X','https://x.com/JYPETWICE_JAPAN/status/2135299303300292881']]},
-  {t:['電影'],h:'多賢、MOMO、娜璉、志效、MINA、彩瑛手寫小卡，幫定延的電影《新兵 The Movie》應援；志效署名「你的 1 號粉絲」',s:[['KT Studio Genie X','https://x.com/ktstudiogenie/status/2135300190588612845']]},
+  {t:['電影'],sub:'saidanotes 中字',h:'多賢、MOMO、娜璉、志效、MINA、彩瑛手寫小卡，幫定延的電影《新兵 The Movie》應援；志效署名「你的 1 號粉絲」（附中字）',s:[['KT Studio Genie X','https://x.com/ktstudiogenie/status/2135300190588612845'],['SDN中字 Threads','https://www.threads.com/share/GEwb7HRf-'],['SDN中字 X','https://x.com/saidaholic0801/status/2135402835886092330']]},
   {t:['電影'],h:'演唱會電影《TWICE: THIS IS FOR… YOU》公開第一張海報，韓國 2/10 上映',s:[['Live Nation X','https://x.com/LiveNation/status/2135012641533829213'],['環球影業韓國 X','https://x.com/UniversalPicsKR/status/2135013629095506380']]},
   {t:['得獎'],h:'志效拿下 D AWARDS 2027 粉絲投票人氣獎「最佳 Solo（女子）」',s:[['體育東亞（Nate）','https://m.news.nate.com/view/20261222n33780']]},
   {t:['公告'],h:'娜璉和 U-KNOW 擔任〈2027 SHOW! 音樂中心 in JAPAN〉兩天 MC（3/13～3/14）',s:[['音樂中心 JAPAN X','https://x.com/2027musiccoreJP/status/2135254005735661644'],['MBC X','https://x.com/MBC_entertain/status/2135276657711690091']]}
@@ -423,7 +423,7 @@ const AD=[
   else D.push({k,mem:[g.p],ev:[ev],items:[],empty:'紀念日快樂！當天的官方貼文會補在這裡。'})}
  // 每個週日：SDN追星週記（從 2026/12/6 #1 開始編號；#1 當時叫「TWN 本週精選」，2026/12/13 #2 起改名；告假的週不佔編號）
  // 要告假的週日寫進 LEAVE，例：'2026-12-20'
- const LEAVE=new Set([]);
+ const LEAVE=new Set(['2026-12-20']);
  let wk=0;
  for(let dt=new Date(2026,11,6);dt<=we;dt.setDate(dt.getDate()+7)){
   const k=`${dt.getFullYear()}-${f2(dt.getMonth()+1)}-${f2(dt.getDate())}`,off=LEAVE.has(k);if(!off)wk++;
