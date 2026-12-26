@@ -202,7 +202,7 @@ const SOCIAL=[
 if(ON('social')){const w=document.getElementById('social');
  w.innerHTML=`<p>追蹤 @saidanotes</p><nav aria-label="社群連結">${SOCIAL.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>${n}</a>`).join('')}</nav>`;w.hidden=false}
 // 頁尾「寫信給我」：蘇打建好 Google 表單後，把網址填進來；沒填時線上不顯示，本機顯示還不能按的樣子
-const FEEDBACK_URL='';
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSflOfThaxBVRnEfb0H_7vP-uw0T51FAhH065D3aC8_95V8Fzw/viewform';
 if(FEEDBACK_URL||LOCAL){const w=document.getElementById('mail');
  w.innerHTML='<p>資料有錯、漏了消息，或有想法想分享</p>'+(FEEDBACK_URL?`<a class="mailbtn" href="${FEEDBACK_URL}" target="_blank" rel="noopener">寫信給我</a>`:'<span class="mailbtn off">寫信給我（等表單網址）</span>');w.hidden=false}
 // 資料格式：每天 {k:日期, mem:成員, ev:[行程], items:[精選]}
