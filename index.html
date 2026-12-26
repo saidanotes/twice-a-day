@@ -120,6 +120,13 @@ details.more[open] summary::before{content:"－"}
 .mlist .meta i{width:16px;height:4px;border-radius:2px;display:inline-block}
 .mlist p.h{margin-top:var(--s1);font-size:16px}
 .empty{margin-top:var(--s2);padding:var(--s3);border:1px dashed var(--line);border-radius:4px;color:var(--mute);font-size:14px}
+/* 豆紗時光機（2026-12-27）：週年當天獨立一塊，不混進本日精選 */
+.tm{margin-top:var(--s2);padding:var(--s2) 0 0;border-top:1px solid var(--line)}
+.tm .ago{color:var(--acc);font-size:14px;font-weight:600}
+.tm h4{font-size:16px;line-height:1.6;margin-top:var(--s1)}
+.tm .from{font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.tmlist a{display:inline-flex;align-items:center;min-height:48px}
+.tmlist li{padding:var(--s1) 0}
 /* NEW：3 天內新加進來的日程（2026-12-15 加） */
 .cell.fresh{background:light-dark(#efe7fc,#2b2248)}
 .new{display:inline-block;font-size:14px;line-height:1.4;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 4px;letter-spacing:.04em}
@@ -135,7 +142,7 @@ details.more[open] summary::before{content:"－"}
 .social a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);line-height:1.2;min-height:64px;border:1px solid var(--acc);border-radius:4px;font-size:14px;font-weight:600;text-decoration:none}
 .social a:hover{background:light-dark(#f3effb,#262040)}
 .social svg{width:20px;height:20px}
-/* 頁尾：寫信給我 */
+/* 頁尾：寫悄悄話給我 */
 .mail{margin-bottom:var(--s2);color:var(--ink)}
 .mailbtn{display:inline-flex;align-items:center;min-height:48px;margin-top:var(--s1);border:1px solid var(--acc);border-radius:4px;padding:0 var(--s2);text-decoration:none;font-weight:600}
 .mailbtn.off{border:1px dashed var(--line);color:var(--mute)}
@@ -192,8 +199,6 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
  <footer>
   <div class="mail" id="mail" hidden></div>
   <p>行事曆每日更新</p>
-  <p><a href="https://www.threads.com/@saidanotes" target="_blank" rel="noopener">@saidanotes</a> 製作</p>
-  <p id="subnote" hidden>中字由 @saidanotes 製作。</p>
  </footer>
 </div>
 <script>
@@ -201,8 +206,9 @@ footer{margin-top:var(--s8);padding-top:var(--s3);border-top:1px solid var(--lin
 // 'test'＝只在本機（直接開檔或 localhost）看得到，線上看不到；'on'＝線上也開
 // more＝同場加映「展開當天其他 N 則消息」（要用 news.js，tools/news_build.py 產生）
 // social＝頁首的社群按鈕（Threads、X、IG、YouTube）
-// mailform＝頁尾「寫信給我」直接在網站裡填（沒開時＝連到 Google 表單）
-window.FEATURES={more:'on',social:'on',mailform:'on'};
+// mailform＝頁尾「寫悄悄話給我」直接在網站裡填（沒開時＝連到 Google 表單）
+// tm＝豆紗時光機：週年當天的頁面多一塊「N 年前的今天」
+window.FEATURES={more:'on',social:'on',mailform:'on',tm:'on'};
 window.LOCAL=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
 window.ON=f=>FEATURES[f]==='on'||(FEATURES[f]==='test'&&LOCAL);
 if(ON('more'))document.write('<script src="news.js"><\/script>');
@@ -225,12 +231,12 @@ const SOCIAL=[
  ['YouTube','https://www.youtube.com/@saidanotes','M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z']];
 if(ON('social')){const w=document.getElementById('social');
  w.innerHTML=`<p>追蹤 @saidanotes</p><nav aria-label="社群連結">${SOCIAL.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>${n}</a>`).join('')}</nav>`;w.hidden=false}
-// 頁尾「寫信給我」：蘇打建好 Google 表單後，把網址填進來；沒填時線上不顯示，本機顯示還不能按的樣子
+// 頁尾「寫悄悄話給我」：蘇打建好 Google 表單後，把網址填進來；沒填時線上不顯示，本機顯示還不能按的樣子
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSflOfThaxBVRnEfb0H_7vP-uw0T51FAhH065D3aC8_95V8Fzw/viewform';
 // 網站內的填寫畫面：題目和選項的字要跟 Google 表單一模一樣（F＝各題編號），改表單時這裡要一起改
 function mailForm(){
  const chips=(n,a)=>`<div class="chips">${a.map(([v,t])=>`<label><input type="radio" name="${n}" value="${v}"><span>${t||v}</span></label>`).join('')}</div>`;
- return `<button type="button" class="mailbtn" id="mopen" aria-expanded="false" aria-controls="mform">寫信給我</button>
+ return `<button type="button" class="mailbtn" id="mopen" aria-expanded="false" aria-controls="mform">寫悄悄話給我</button>
  <form class="mform" id="mform" hidden novalidate>
   <fieldset><legend>你想說的是？</legend>${chips('type',[['資料有錯'],['漏掉的消息或行程'],['網站使用問題（壞掉、看不清楚）','網站使用問題'],['功能建議'],['想跟蘇打說的話']])}</fieldset>
   <div data-for="資料有錯|漏掉的消息或行程" hidden><label class="q" for="m-day">是哪一天或哪一則？<small>選填</small></label><input type="text" id="m-day" name="day" maxlength="200" placeholder="例：12/17 子瑜 W Korea 節目"></div>
@@ -265,7 +271,7 @@ function mailInit(){
   btn.disabled=false;btn.textContent='送出'};
 }
 if(FEEDBACK_URL||LOCAL){const w=document.getElementById('mail');
- w.innerHTML='<p>資料有錯、漏了消息，或有想法想分享</p>'+(FEEDBACK_URL&&ON('mailform')?mailForm():FEEDBACK_URL?`<a class="mailbtn" href="${FEEDBACK_URL}" target="_blank" rel="noopener">寫信給我</a>`:'<span class="mailbtn off">寫信給我（等表單網址）</span>');w.hidden=false;if(document.getElementById('mform'))mailInit()}
+ w.innerHTML='<p>資料有錯、漏了消息，或想聊聊想法都可以</p>'+(FEEDBACK_URL&&ON('mailform')?mailForm():FEEDBACK_URL?`<a class="mailbtn" href="${FEEDBACK_URL}" target="_blank" rel="noopener">寫悄悄話給我</a>`:'<span class="mailbtn off">寫悄悄話給我（等表單網址）</span>');w.hidden=false;if(document.getElementById('mform'))mailInit()}
 // 資料格式：每天 {k:日期, mem:成員, ev:[行程], items:[精選]}
 // 行程的 a:'YYYY-MM-DD'＝哪天加進行事曆（2026-12-15 起新加的日程都要寫）；加進來當天起 3 天內（a、a+1、a+2）月曆格換底色＋NEW
 const D=[
@@ -603,18 +609,30 @@ function mitem(n){
  const who=n.m.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
  return `<li><p class="meta">${n.t?`<span>${e(n.t)}</span>`:''}<span>${e(n.y)}</span>${who}</p><p class="h">${e(n.h)}</p><div class="src">${n.s.map(([a,u])=>u?`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`:`<span class="mute">${e(a)}</span>`).join('')}</div></li>`;
 }
+// 豆紗時光機：新的一期加在最前面。k＝發文那天（那天要在上面的 D 裡有資料），o＝原片日期；日期還沒到的不會先出現
+const TM=[
+ {k:'2026-12-26',o:'2016-12-26',h:'歌謠大戰休息室裡的豆紗 V LIVE',f:'V LIVE',s:[['SDN中字 YouTube（完整 4:59）','https://youtu.be/ygIsvYE5Wmo'],['X','https://x.com/saidanotes/status/2136794170371330118'],['Threads','https://www.threads.com/@saidanotes/post/DhaTWZ0iOYt'],['IG','https://www.instagram.com/reel/DhYJbc-JjqJ/']]},
+ {k:'2026-12-11',o:'2017-12-11',h:'〈Merry & Happy〉V LIVE 的豆紗片段',f:'V LIVE',s:[['SDN中字 Shorts','https://youtube.com/shorts/vArHMHtLkhY'],['X','https://x.com/saidanotes/status/2131388552093052934'],['Threads','https://www.threads.com/@saidanotes/post/Dgz5Npvkg00'],['IG','https://www.instagram.com/reel/Dgz5K4yH6T5/']]},
+ {k:'2026-12-06',o:'2017-12-06',h:'多賢在電台稱讚 SANA',f:'MBC 電台',s:[['SDN中字 Shorts','https://youtube.com/shorts/_xfaIKlse-0'],['X','https://x.com/saidanotes/status/2129571341049479417'],['Threads','https://www.threads.com/share/FTvp8ZKYo'],['IG','https://www.instagram.com/reel/Dgm_ThJJkCh/']]}
+];
+function tmBlock(k){
+ const all=ON('tm')?TM.filter(t=>t.k<=todayK):[],t=all.find(x=>x.k===k);if(!t)return '';
+ const dot=s=>s.replace(/-/g,'.'),rest=all.filter(x=>x!==t),n=t.k.slice(0,4)-t.o.slice(0,4);
+ return `<div class="sec"><h3>豆紗時光機</h3></div><div class="tm"><p class="ago">${n} 年前的今天</p><h4>${e(t.h)}</h4><p class="from">${dot(t.o)}・${e(t.f)}</p><div class="src">${t.s.map(([a,u])=>`<a href="${e(u)}" target="_blank" rel="noopener">${e(a)}</a>`).join('')}</div></div>
+ ${rest.length?`<details class="more"><summary>看其他時光機（${rest.length}）</summary><ul class="mlist tmlist">${rest.map(r=>`<li><p class="meta">${dot(r.o)}・${e(r.f)}</p><a href="#d${r.k.replace(/-/g,'')}">${e(r.h)}</a></li>`).join('')}</ul></details>`:''}`;
+}
 function show(k){
  const x=by[k];if(!x)return;
  const inItems=new Set(x.items.flatMap(i=>i.s.map(s=>s[1].split('?')[0].replace(/\/$/,''))).filter(Boolean));
  const more=NEWS.filter(n=>n.d===k&&!n.p&&!n.s.some(s=>s[1]&&inItems.has(s[1].split('?')[0].replace(/\/$/,''))));
  sel=k;ym=k.slice(0,7);cal();
  const[y,m,d]=k.split('-').map(Number),wd=WD[new Date(y,m-1,d).getDay()];
- document.getElementById('subnote').hidden=!x.items.some(i=>i.sub);
  const who=x.mem.map(p=>`<span>${line(p)}${MN[p]}</span>`).join('');
  const evs=x.ev.map(v=>`<div class="ev"><span class="k">${e(v.kind)}</span><div><h3>${e(v.t)}${isNew(v.a)?'<span class="new">NEW</span>':''}</h3>${v.d?`<p>${e(v.d)}</p>`:''}${v.wait?`<span class="flag">${e(v.wait)}</span>`:''}</div></div>`).join('');
  det.innerHTML=`<div class="dhead"><p class="dlabel">${y} 年・週${wd}</p><h2>${m} 月 ${d} 日</h2><div class="who">${who}</div></div>${evs}
  <div class="sec"><h3>本日精選</h3><span>${x.items.length?x.items.length+' 則':''}</span></div>
  ${x.items.length?`<ol class="items">${x.items.map(item).join('')}</ol>`:`<div class="empty">${e(x.empty||'')}</div>`}
+ ${tmBlock(k)}
  ${x.skip||more.length?`<div class="sec"><h3>同場加映</h3><span></span></div>${x.skip?`<p class="skip">${e(x.skip).replace('{X}','<a href="https://x.com/saidanotes" target="_blank" rel="noopener">X</a>')}</p>`:''}${more.length?`<details class="more"><summary>展開當天其他 ${more.length} 則消息</summary><ul class="mlist">${more.map(mitem).join('')}</ul></details>`:''}`:''}`;
 }
 grid.addEventListener('click',ev=>{const b=ev.target.closest('button.cell');if(!b)return;show(b.dataset.k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'});try{history.replaceState(null,'','#d'+b.dataset.k.replace(/-/g,''))}catch(_){}});
@@ -623,7 +641,7 @@ document.getElementById('next').addEventListener('click',()=>{ym=addM(ym,1);cal(
 const todayPick=()=>by[todayK]?todayK:[...D].reverse().find(x=>x.k<=todayK&&x.items.length)?.k||D[0].k;
 document.getElementById('today').addEventListener('click',()=>{const k=todayPick();show(k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'});try{history.replaceState(null,'','#d'+k.replace(/-/g,''))}catch(_){}});
 const fromHash=()=>{const h=location.hash.slice(1);return /^d\d{8}$/.test(h)?`${h.slice(1,5)}-${h.slice(5,7)}-${h.slice(7,9)}`:null};
-addEventListener('hashchange',()=>{const k=fromHash();if(k)show(k)});
+addEventListener('hashchange',()=>{const k=fromHash();if(k){show(k);if(det.getBoundingClientRect().top<0)det.scrollIntoView({block:'start'})}});
 const pick=fromHash()||todayPick();
 {const used=new Set(D.flatMap(x=>x.mem));document.getElementById('key').innerHTML=Object.keys(MN).filter(p=>used.has(p)).map(p=>`<span>${line(p)}${MN[p]}</span>`).join('')+(D.some(fresh)?'<span class="newk"><b></b>NEW＝3 天內新加入的日程</span>':'');}
 cal();show(pick);
