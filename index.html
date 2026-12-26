@@ -647,5 +647,10 @@ const pick=fromHash()||todayPick();
 cal();show(pick);
 }
 </script>
+<script>
+// 流量計數：Cloudflare Web Analytics（2026-12-27 蘇打的帳號）。只在正式網站計數，本機預覽不算；token 是公開的計數器編號，不是密碼
+// spa:false＝點月曆換日期不會重複算成一次瀏覽
+if(location.hostname==='saidanotes.github.io'){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token": "f2b43009516a4acdad29cfe2ceb64ecf", "spa": false}';document.body.append(s)}
+</script>
 </body>
 </html>
